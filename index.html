@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bé tập gõ 10 ngón</title>
+<!-- Phông chữ tải từ mạng; khi không có mạng, trang tự dùng phông có sẵn trên máy. -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f5fb;--card:#fff;--ink:#17324d;--soft:#557089;--line:#c5dbe8;--accent:#0b6bcb;--on:#fff;--ok:#1d8a4a;--bad:#c93a3a;--star:#f2a900;--disp:"Baloo 2","Nunito",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif;
+--f0:#ff9bb0;--f1:#ffb866;--f2:#ffe066;--f3:#8fdc97;--f4:#cfd8e3;--f6:#7fd6e8;--f7:#9bb8ff;--f8:#c6a4f5;--f9:#f3a6e0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c2b;--card:#1a2b3f;--ink:#eaf4fc;--soft:#9fb8cd;--line:#34495f;--accent:#62b0ff;--on:#08213a;--ok:#62d68c;--bad:#ff8080;color-scheme:dark}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body)}
+main{max-width:860px;margin:0 auto;padding:16px}h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.2;text-wrap:balance}
+button,select,input{font:700 15px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+
+/* Đầu trang */
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#newName{width:130px}
+
+/* Danh sách bài */
+.hero{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.hero p{margin:4px 0 0;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px}
+.stage{margin-top:20px}.stage h2{font-size:21px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lesson{text-align:left;padding:10px 12px;border-radius:14px;min-height:82px;display:flex;flex-direction:column;justify-content:space-between}
+.lesson b{font:700 17px/1.25 var(--disp)}.stars{color:var(--star);letter-spacing:2px;font-size:18px}.lesson.next{border-color:var(--accent);border-width:4px}
+.tip{margin-top:20px;color:var(--soft);font-size:14px}
+
+/* Màn hình tập gõ */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stat{font-weight:800;font-variant-numeric:tabular-nums;color:var(--soft)}
+.prog{height:10px;background:var(--line);border-radius:9px;margin:10px 0;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ok)}
+.board{background:var(--card);border-radius:18px;padding:14px;text-align:center;min-height:128px}
+#viet{font:700 28px var(--disp);margin-bottom:8px}#viet span{padding:0 4px;border-radius:8px}#viet .cur{background:var(--f2);color:#17324d}#viet .done{color:var(--ok)}
+#tiles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#tiles .w{display:flex;gap:4px}
+#tiles span.c{min-width:32px;height:44px;border-radius:9px;border:2px solid var(--line);font:700 24px/40px var(--disp);text-align:center}
+#tiles .c.done{background:var(--ok);border-color:var(--ok);color:var(--card)}#tiles .c.cur{border:3px solid var(--accent);background:var(--f2);color:#17324d}
+#tiles .c.miss{background:var(--bad);color:#fff;animation:shake .25s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#hint{min-height:24px;margin:8px 0;text-align:center;font-weight:800}#warn{color:var(--bad);text-align:center;font-weight:800;min-height:24px}
+
+/* Bàn phím và bàn tay */
+.kbwrap{overflow-x:auto;margin-top:4px;padding-top:4px}.kb{min-width:560px;max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:5px}
+.kr{display:flex;gap:5px}.key{flex:1;height:42px;border-radius:9px;color:#17324d;font:700 18px/40px var(--disp);text-align:center;border:2px solid #0002;position:relative;opacity:.75}
+.key.on{opacity:1;border:3px solid var(--ink);transform:translateY(-3px);box-shadow:0 4px 0 var(--ink)}
+.key.bump::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;background:#17324d;border-radius:3px}
+#hands{display:block;width:100%;max-width:520px;margin:10px auto 0}#hands .fg{stroke:#17324d55;stroke-width:2;opacity:.55}#hands .fg.on{opacity:1;stroke:var(--ink);stroke-width:5}
+
+/* Kết quả */
+#result{background:var(--card);border-radius:18px;padding:24px;text-align:center}#result .stars{font-size:56px}#result p{font-size:18px}#result .row{justify-content:center}
+
+/* Trò chơi */
+#sky{position:relative;height:420px;background:linear-gradient(#bfe6ff,#e9f8ff);border-radius:18px;overflow:hidden;margin-top:10px}
+.bl{position:absolute;width:62px;height:72px;border-radius:50%;color:#17324d;font:700 32px/70px var(--disp);text-align:center;border:2px solid #0002}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;color:#17324d;padding:16px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>⌨️ Bé tập gõ 10 ngón</h1>
+  <div class="tools">
+    <label for="who">Bé:</label><select id="who"></select>
+    <input id="newName" placeholder="Tên bé mới" maxlength="20" aria-label="Tên bé mới"><button id="addKid">Thêm</button>
+    <button id="snd" aria-pressed="true">🔊 Âm thanh: bật</button>
+  </div>
+</header>
+
+<section id="home">
+  <div class="hero">
+    <div><h2 id="hello">Chào bé!</h2><p id="summary"></p></div>
+    <div class="row"><button class="pri" id="cont">▶ Học tiếp</button><button id="toGame">🎈 Chơi bong bóng chữ</button></div>
+  </div>
+  <div id="map"></div>
+  <p class="tip">Mẹo cho bố mẹ: mỗi ngày 10–15 phút là đủ. Ngồi thẳng, cổ tay thả lỏng, mắt nhìn màn hình. Cần bàn phím thật; khi tập hãy chuyển bộ gõ tiếng Việt (Unikey, EVKey…) sang chế độ <b>E</b>.</p>
+</section>
+
+<section id="play" hidden>
+  <div class="bar"><button class="back">← Danh sách bài</button><h2 id="ltitle"></h2><div class="stat" id="stat"></div></div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div class="board"><div id="viet"></div><div id="tiles"></div></div>
+  <div id="warn" aria-live="polite"></div>
+  <div id="hint"></div>
+</section>
+
+<section id="kbsec" hidden>
+  <div class="kbwrap"><div class="kb" id="kb"></div></div>
+  <svg id="hands" viewBox="0 0 520 170" role="img" aria-label="Hai bàn tay, ngón cần gõ được tô đậm"></svg>
+</section>
+
+<section id="result" hidden>
+  <h2 id="rtitle"></h2><div class="stars" id="rstars"></div><p id="rtext" aria-live="polite"></p>
+  <div class="row"><button id="again">↻ Tập lại</button><button class="pri" id="nextBtn">Bài tiếp →</button><button class="back">Danh sách bài</button></div>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><button class="back">← Danh sách bài</button><h2>🎈 Bong bóng chữ</h2><div class="stat" id="gstat"></div></div>
+  <div class="bar" style="justify-content:center;margin-top:10px">
+    <label for="pool">Phím</label><select id="pool"><option value="asdfghjkl">Hàng cơ sở</option><option value="asdfghjklqwertyuiop">Thêm hàng trên</option><option value="abcdefghijklmnopqrstuvwxyz">Cả bảng chữ</option></select>
+    <label for="speed">Tốc độ</label><select id="speed"><option value="35">Rùa</option><option value="60">Thỏ</option><option value="95">Báo</option></select>
+  </div>
+  <div id="sky"><div id="cover"><h2 id="gmsg">Gõ chữ trên bong bóng để làm nổ!</h2><button class="pri" id="go">Bắt đầu (60 giây)</button></div></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// ===== BÀI HỌC: sửa hoặc thêm bài ở đây =====
+// Mỗi bài: ["Tên bài", "dòng 1|dòng 2|dòng 3"]. Thêm ,1 ở cuối nếu bài có dấu tiếng Việt.
+// Sao được lưu theo thứ tự bài, nên hãy thêm bài mới vào cuối danh sách.
+const STAGES=[
+["1. Hàng phím cơ sở",[
+  ["F và J","fff jjj fjfj jfjf|ffj jjf fjf jfj"],
+  ["D và K","ddd kkk dkdk kdkd|fdk jkd dfjk kjdf"],
+  ["S và L","sss lll slsl lsls|sdf lkj fsl jls"],
+  ["A và ;","aaa ;;; a;a; ;a;a|asdf jkl; fdsa ;lkj"],
+  ["G và H","fgf jhj ghgh hghg|gas had gag hall"],
+  ["Ôn hàng cơ sở","ask dad all fall|sad lad has a flag|a glass salad"]]],
+["2. Hàng phím trên",[
+  ["R và U","frf juj frju jurf|rug far jar fur"],
+  ["E và I","ded kik deki kide|red kid said like"],
+  ["W và O","sws lol swlo lows|owl low wolf slow"],
+  ["Q và P","aqa ;p; aqp; paq|quiz up pop quad"],
+  ["T và Y","ftf jyj ftjy tyty|toy try yet stay"],
+  ["Ôn hàng trên","we are happy today|try to type it right|your red kite is up high"]]],
+["3. Hàng phím dưới",[
+  ["V và M","fvf jmj vmvm mvmv|van mum move vim"],
+  ["C và dấu phẩy","dcd k,k cat, cup,|car, cake, rice,"],
+  ["X và dấu chấm","sxs l.l six. box.|fox. tax. mix."],
+  ["Z và /","aza ;/; zoo zip|lazy quiz size a/z"],
+  ["B và N","fbf jnj bnbn nbnb|ban nap bun bin"],
+  ["Ôn cả bàn phím","the quick brown fox|jumps over the lazy dog."]]],
+["4. Từ và câu",[
+  ["Từ tiếng Anh","cat dog fish bird duck|apple banana mango lemon|book pen ruler school bag"],
+  ["Tiếng Việt không dấu","con meo con cho con ga|ba me ong ba anh chi em|hoa sen trong dam xanh"],
+  ["Viết hoa với Shift","An Ba Chi Dung Ha|Ha Noi Hue Da Nang|Hom nay Lan di hoc."]]],
+["5. Tiếng Việt Telex",[
+  ["â ă ê ô ơ ư đ","cân ăn lê cô mơ thư đi|đâu trăng đêm ông bơ mưa",1],
+  ["Năm dấu thanh","cá gà cỏ ngã mẹ|lá bà hỏi vẽ bạn",1],
+  ["Từ có dấu","con mèo quả táo bông hoa|trường học cô giáo bạn bè",1],
+  ["Câu ngắn","Bé yêu bố mẹ.|Mặt trời mọc đằng đông.|Em thích đọc sách.",1]]]
+];
+const LESSONS=STAGES.flatMap(([st,ls])=>ls.map(([name,t,vi])=>({st,name,lines:t.split("|"),vi:!!vi})));
+
+// ===== Đổi chữ có dấu thành phím Telex =====
+const TONE={"\u0301":"s","\u0300":"f","\u0309":"r","\u0303":"x","\u0323":"j"};
+function telex(word){
+  let out="",tone="",tail="";
+  for(const ch of word){
+    if(ch==="đ"){out+="dd";continue}
+    if(ch==="Đ"){out+="Dd";continue}
+    const d=ch.normalize("NFD"),b=d[0];
+    if(!/[a-z]/i.test(b)){tail+=ch;continue}
+    out+=b;
+    for(const m of d.slice(1)){
+      if(TONE[m])tone=TONE[m];
+      else if(m==="\u0302")out+=b.toLowerCase();
+      else out+="w";
+    }
+  }
+  return out+tone+tail;
+}
+
+// ===== Bàn phím và bàn tay =====
+const FN=["Út trái","Áp út trái","Giữa trái","Trỏ trái","Ngón cái","Ngón cái","Trỏ phải","Giữa phải","Áp út phải","Út phải"];
+const FC=f=>`var(--f${f===5?4:f})`;
+const ROWS=[["qwertyuiop",.3],["asdfghjkl;",.6],["zxcvbnm,./",1.1]],COLS=[0,1,2,3,3,6,6,7,8,9];
+const FINGER={" ":4},keyEl={};
+ROWS.forEach(([ks,ind],r)=>{
+  const row=document.createElement("div");row.className="kr";
+  const pad=(w,label,f,id)=>{const d=document.createElement("div");d.className="key";d.style.flex=w;d.style.background=FC(f);d.textContent=label;row.append(d);if(id)keyEl[id]=d};
+  if(r===2)pad(1.4,"⇧",0,"ShiftL");else pad(ind,"",4);
+  [...ks].forEach((k,i)=>{FINGER[k]=COLS[i];pad(1,k.toUpperCase(),COLS[i],k);if(k==="f"||k==="j")keyEl[k].classList.add("bump")});
+  if(r===2)pad(1.4,"⇧",9,"ShiftR");else pad(1.4-ind,"",4);
+  $("kb").append(row);
+});
+{
+  const row=document.createElement("div");row.className="kr";
+  row.innerHTML='<div style="flex:3"></div><div class="key" style="flex:6;background:var(--f4)">Dấu cách</div><div style="flex:3"></div>';
+  keyEl[" "]=row.children[1];$("kb").append(row);
+}
+{
+  const F=[[0,40,62,70],[1,72,36,95],[2,104,22,108],[3,136,38,95]];
+  const cap=(f,x,y,w,len,rot)=>`<rect class="fg" id="fg${f}" x="${x}" y="${y}" width="${w}" height="${len}" rx="${w/2}" style="fill:${FC(f)}" ${rot?`transform="rotate(${rot} ${x+w/2} ${y+len})"`:""}/>`;
+  const palm=x=>`<rect x="${x}" y="112" width="130" height="56" rx="28" style="fill:var(--line)"/>`;
+  let h=palm(38)+palm(352);
+  F.forEach(([f,x,y,len])=>{h+=cap(f,x,y,28,len);h+=cap(9-f,520-x-28,y,28,len)});
+  h+=cap(4,156,98,28,64,48)+cap(5,336,98,28,64,-48);
+  $("hands").innerHTML=h;
+}
+
+// ===== Lưu kết quả trên trình duyệt =====
+let store={kids:["Bé"],cur:"Bé",data:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem("betapgo"));if(s&&s.kids)store=s}catch{}
+const save=()=>{try{localStorage.setItem("betapgo",JSON.stringify(store))}catch{}};
+const me=()=>store.data[store.cur]??={stars:{},best:0};
+
+let ac;
+function beep(freq,dur=.08,type="sine"){
+  if(!store.sound)return;
+  try{
+    ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
+  }catch{}
+}
+
+// ===== Các màn hình =====
+let view="home",li=0,line=0,pos=0,keys="",hit=0,miss=0,t0=0,done=0,total=0;
+function show(v){
+  view=v;
+  $("home").hidden=v!=="home";$("play").hidden=$("kbsec").hidden=v!=="play";
+  $("result").hidden=v!=="result";$("game").hidden=v!=="game";
+  if(v!=="game")stopGame();
+  document.activeElement?.blur();
+}
+const nextIdx=()=>{const i=LESSONS.findIndex((_,i)=>!me().stars[i]);return i<0?0:i};
+function home(){
+  $("who").replaceChildren(...store.kids.map(k=>new Option(k,k,false,k===store.cur)));
+  const s=me().stars,n=Object.values(s).reduce((a,b)=>a+b,0);
+  $("hello").textContent=`Chào ${store.cur}!`;
+  $("summary").textContent=n?`Con đã có ${n}/${LESSONS.length*3} ⭐. Kỷ lục bong bóng: ${me().best}.`:"Đặt hai ngón trỏ lên phím F và J (có gờ nổi) rồi bắt đầu nhé.";
+  $("map").replaceChildren();let i=0;
+  for(const [st,ls] of STAGES){
+    const sec=document.createElement("div");sec.className="stage";sec.innerHTML=`<h2>${st}</h2><div class="grid"></div>`;
+    for(const [name] of ls){
+      const k=i++,b=document.createElement("button");b.className="lesson"+(k===nextIdx()?" next":"");
+      b.innerHTML=`<b>${name}</b><span class="stars" aria-label="${s[k]||0} trên 3 sao">${"★".repeat(s[k]||0)}${"☆".repeat(3-(s[k]||0))}</span>`;
+      b.onclick=()=>start(k);sec.lastChild.append(b);
+    }
+    $("map").append(sec);
+  }
+  show("home");
+}
+
+// ===== Tập gõ =====
+const lineKeys=l=>LESSONS[li].vi?l.split(" ").map(telex).join(" "):l;
+function start(i){
+  li=i;line=0;hit=miss=done=0;t0=0;
+  total=LESSONS[i].lines.reduce((a,l)=>a+lineKeys(l).length,0);
+  $("ltitle").textContent=LESSONS[i].name;$("warn").textContent="";
+  show("play");loadLine();
+}
+function loadLine(){
+  const L=LESSONS[li],l=L.lines[line];keys=lineKeys(l);pos=0;
+  $("viet").hidden=!L.vi;
+  $("viet").replaceChildren(...l.split(" ").flatMap(w=>{const s=document.createElement("span");s.textContent=w;return[s," "]}));
+  $("tiles").replaceChildren();
+  let w;const newW=()=>{w=document.createElement("div");w.className="w";$("tiles").append(w)};newW();
+  for(const c of keys){const s=document.createElement("span");s.className="c";s.textContent=c===" "?"␣":c;w.append(s);if(c===" ")newW()}
+  paint();
+}
+function paint(){
+  $("tiles").querySelectorAll(".c").forEach((t,i)=>t.className="c"+(i<pos?" done":i===pos?" cur":""));
+  const word=keys.slice(0,pos).split(" ").length-1;
+  [...$("viet").children].forEach((s,i)=>s.className=i<word?"done":i===word?"cur":"");
+  document.querySelectorAll(".key.on,.fg.on").forEach(e=>e.classList.remove("on"));
+  const c=keys[pos],k=c.toLowerCase(),f=FINGER[k],up=c!==k;
+  keyEl[k]?.classList.add("on");
+  (k===" "?[4,5]:[f]).forEach(n=>$("fg"+n)?.classList.add("on"));
+  let h=k===" "?"Dùng ngón cái gõ Dấu cách":`${FN[f]} gõ phím ${c.toUpperCase()}`;
+  if(up){
+    const left=f<5;
+    keyEl[left?"ShiftR":"ShiftL"].classList.add("on");$("fg"+(left?9:0)).classList.add("on");
+    h+=`, giữ Shift bằng út ${left?"phải":"trái"}`;
+  }
+  $("hint").textContent=h;$("pbar").style.width=(done+pos)/total*100+"%";
+  const acc=hit+miss?Math.round(hit/(hit+miss)*100):100;
+  $("stat").textContent=`Đúng ${acc}%  ·  Lỗi ${miss}`;
+}
+function type(k){
+  t0||=Date.now();
+  if(k===keys[pos]){
+    hit++;pos++;beep(520+pos%8*30);
+    if(pos===keys.length){
+      done+=keys.length;
+      if(++line===LESSONS[li].lines.length)return finish();
+      beep(880,.2);return loadLine();
+    }
+    paint();
+  }else{
+    miss++;beep(150,.15,"square");paint();
+    const t=$("tiles").querySelectorAll(".c")[pos];void t.offsetWidth;t.classList.add("miss");
+  }
+}
+function finish(){
+  const acc=Math.round(hit/(hit+miss)*100),sp=Math.round(hit/Math.max(1,(Date.now()-t0)/60000));
+  const n=acc>=97?3:acc>=90?2:acc>=75?1:0;
+  me().stars[li]=Math.max(n,me().stars[li]||0);save();
+  $("rtitle").textContent=["Cố thêm chút nữa nhé!","Làm được rồi!","Giỏi lắm!","Tuyệt vời!"][n];
+  $("rstars").textContent="★".repeat(n)+"☆".repeat(3-n);
+  $("rtext").textContent=`Đúng ${acc}% · ${sp} phím/phút. ${n<3?"Gõ chậm và đúng ngón để được 3 sao (đúng từ 97%).":"Con gõ rất chính xác!"}`;
+  $("nextBtn").hidden=li===LESSONS.length-1;show("result");
+  [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*130));
+}
+
+// ===== Trò chơi bong bóng =====
+let G=null;
+function stopGame(){if(!G)return;cancelAnimationFrame(G.raf);G.list.forEach(b=>b.el.remove());G=null;$("cover").hidden=false}
+function startGame(){
+  stopGame();$("cover").hidden=true;document.activeElement?.blur();
+  G={list:[],score:0,left:60,spawn:0,last:performance.now(),pool:$("pool").value,speed:+$("speed").value};
+  G.raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!G)return;
+  const dt=Math.max(0,Math.min(.05,(now-G.last)/1000)),sky=$("sky");G.last=now;G.left-=dt;G.spawn-=dt;
+  if(G.spawn<=0&&G.list.length<6){
+    const free=[...G.pool].filter(c=>!G.list.some(b=>b.c===c)),c=free[Math.random()*free.length|0];
+    const el=document.createElement("div");el.className="bl";el.textContent=c.toUpperCase();
+    el.style.background=FC(FINGER[c]);el.style.left=Math.random()*(sky.clientWidth-62)+"px";sky.append(el);
+    G.list.push({c,el,y:sky.clientHeight});G.spawn=80/G.speed;
+  }
+  G.list=G.list.filter(b=>{b.y-=G.speed*dt;b.el.style.top=b.y+"px";if(b.y<-75){b.el.remove();return false}return true});
+  $("gstat").textContent=`Điểm ${G.score} · Còn ${Math.max(0,Math.ceil(G.left))}s`;
+  if(G.left<=0){
+    const s=G.score;me().best=Math.max(me().best,s);save();stopGame();
+    $("gmsg").textContent=`Hết giờ! Con làm nổ ${s} bong bóng. Kỷ lục: ${me().best}.`;$("go").textContent="Chơi lại";return;
+  }
+  G.raf=requestAnimationFrame(tick);
+}
+function pop(k){
+  const i=G.list.findIndex(b=>b.c===k.toLowerCase());
+  if(i<0){beep(150,.1,"square");return}
+  G.list.splice(i,1)[0].el.remove();G.score++;beep(700+Math.random()*300);
+}
+
+// ===== Phím và nút bấm =====
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;
+  if(view!=="play"&&!(view==="game"&&G))return;
+  if(e.key==="Process"||e.keyCode===229||(e.key.length===1&&e.key.charCodeAt(0)>127)){
+    e.preventDefault();$("warn").textContent="Bộ gõ tiếng Việt đang bật. Hãy chuyển Unikey/EVKey sang chế độ E.";return;
+  }
+  if(e.key.length!==1)return;
+  e.preventDefault();if(e.repeat)return;
+  if(view==="game")return pop(e.key);
+  $("warn").textContent=e.getModifierState("CapsLock")?"Caps Lock đang bật, hãy tắt đi nhé.":"";
+  type(e.key);
+});
+document.querySelectorAll(".back").forEach(b=>b.onclick=home);
+$("cont").onclick=()=>start(nextIdx());$("again").onclick=()=>start(li);$("nextBtn").onclick=()=>start(li+1);
+$("toGame").onclick=()=>{$("gstat").textContent="";$("gmsg").textContent="Gõ chữ trên bong bóng để làm nổ!";$("go").textContent="Bắt đầu (60 giây)";show("game")};
+$("go").onclick=startGame;$("pool").onchange=$("speed").onchange=stopGame;
+$("who").onchange=e=>{store.cur=e.target.value;save();home()};
+$("addKid").onclick=()=>{
+  const n=$("newName").value.trim();if(!n)return $("newName").focus();
+  if(!store.kids.includes(n))store.kids.push(n);
+  store.cur=n;$("newName").value="";save();home();
+};
+const sndLabel=()=>{$("snd").textContent=store.sound?"🔊 Âm thanh: bật":"🔇 Âm thanh: tắt";$("snd").setAttribute("aria-pressed",store.sound)};
+$("snd").onclick=()=>{store.sound=!store.sound;save();sndLabel();$("snd").blur()};
+sndLabel();home();
+</script>
+</body>
+</html>
