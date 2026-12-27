@@ -9,13 +9,17 @@ Trang web giúp trẻ em tập gõ bàn phím bằng 10 ngón, giao diện tiế
 - Bàn phím tô màu theo ngón, hai kiểu bàn tay chỉ ngón cần gõ cho bé chọn: ngón màu hoặc bàn tay vẽ có chấm xanh.
 - Hướng dẫn ngắn dưới bàn phím: giải thích phím đang gõ và nội dung từng bài.
 - Chấm 1–3 sao theo độ chính xác.
+- Mỗi mục có một bài kiểm tra chấm trên thang 100: gõ đúng 80 điểm, tốc độ 20 điểm. Từ 50 điểm là đạt.
+- Nhớ tiến độ theo tên từng bé, gợi ý bài tiếp theo, và trang xem lại mọi lần kiểm tra.
 - Trò chơi bong bóng chữ trong 60 giây.
 
 ## Cách dùng
 1. Chuyển bộ gõ tiếng Việt (Unikey hoặc EVKey) sang chế độ **E**. Trang tự tính phím Telex.
 2. Mở trang bằng máy tính có bàn phím thật, bấm **Học tiếp**.
 
-Sao và kỷ lục chỉ được lưu trong trình duyệt đang dùng, không gửi đi đâu.
+Sao, tiến độ, điểm kiểm tra và kỷ lục chỉ được lưu trong trình duyệt đang dùng, không gửi đi đâu.
 
 ## Thêm bài học
+Đề kiểm tra nằm ở danh sách `TESTS` trong `index.html`, mỗi mục một bài.
+
 Sửa danh sách `STAGES` trong `index.html`. Thêm bài mới vào cuối danh sách, vì sao được lưu theo thứ tự bài.
