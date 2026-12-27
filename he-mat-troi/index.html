@@ -57,7 +57,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd54a;outline-offse
 </div>
 <aside class="glass" id="info" aria-live="polite" hidden>
   <button id="close" aria-label="Đóng">✕</button>
-  <h2 id="iname"></h2><p id="ikind"></p><dl id="idata"></dl><p class="fun" id="ifun"></p>
+  <h2 id="iname"></h2><p id="ikind"></p><dl id="idata"></dl><div class="fun" id="ifun"></div>
+  <button id="speaken" hidden>🔤 Đọc tên tiếng Anh</button>
   <button id="speak" hidden>🔊 Nghe đọc</button>
 </aside>
 <section class="glass" id="quiz" aria-live="polite" hidden>
@@ -69,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd54a;outline-offse
   <div class="row"><button data-step="-1440">− ngày</button><button data-step="1440">+ ngày</button><button data-step="-60">− giờ</button><button data-step="60">+ giờ</button></div>
   <div class="row"><input type="date" id="date" aria-label="Chọn ngày"><button id="nowbtn">↺ Bây giờ</button><button id="nclose">✕ Đóng</button></div>
   <div class="row"><label>Tốc độ <input type="range" id="nspeed" min="0" max="100" value="35" autocomplete="off"></label><span id="nrate"></span></div>
-  <p>Chấm vàng trên Trái Đất là Việt Nam. Nửa hướng về Mặt Trời là ngày, nửa kia là đêm.</p>
+  <p>Ghim đỏ là Việt Nam, que đỏ là trục Trái Đất (nghiêng 23,4°). Nửa hướng về Mặt Trời là ngày, nửa kia là đêm.</p>
   <h2>🌙 Mặt Trăng nhìn từ Việt Nam</h2>
   <select id="phase" aria-label="Chọn pha Mặt Trăng"></select>
   <canvas id="moon" width="200" height="200"></canvas>
@@ -129,6 +130,30 @@ const BODIES=[
   data:[["Đường kính","3.475 km"],["Cách Trái Đất","384.400 km"],["Một vòng quanh Trái Đất","khoảng 27 ngày"]],
   fun:"Mặt Trăng không tự phát sáng. Ta thấy nó sáng vì nó phản chiếu ánh Mặt Trời."}
 ];
+
+// Thông tin thêm: tên tiếng Anh, lực hút (so với Trái Đất), số liệu và chuyện thú vị
+const MORE={
+ sun:{en:"Sun",g:28,rows:[["Cấu tạo","chủ yếu là khí hydro và heli"],["Nhiệt độ ở lõi","khoảng 15 triệu °C"],["Tự quay một vòng","khoảng 25 ngày"],["Tuổi","khoảng 4,6 tỷ năm"],["Ánh sáng tới Trái Đất","8 phút 20 giây"]],
+  facts:["Mặt Trời chiếm hơn 99% khối lượng của cả Hệ Mặt Trời.","Đừng bao giờ nhìn thẳng vào Mặt Trời, sẽ hại mắt."]},
+ mercury:{en:"Mercury",g:.38,rows:[["Nhiệt độ","từ −180 °C đến 430 °C"],["Tự quay một vòng","59 ngày"],["Tốc độ quanh Mặt Trời","47 km mỗi giây"],["Độ nghiêng trục","gần như 0°"]],
+  facts:["Bề mặt Sao Thủy đầy hố do thiên thạch đâm vào, trông giống Mặt Trăng.","Tên tiếng Anh Mercury là tên vị thần đưa tin chạy rất nhanh."]},
+ venus:{en:"Venus",g:.9,rows:[["Nhiệt độ","khoảng 465 °C"],["Tự quay một vòng","243 ngày, quay ngược"],["Tốc độ quanh Mặt Trời","35 km mỗi giây"],["Không khí","rất dày, chủ yếu là khí CO₂"]],
+  facts:["Trên Sao Kim, Mặt Trời mọc ở hướng Tây.","Một ngày quay của Sao Kim dài hơn một năm của nó."]},
+ earth:{en:"Earth",g:1,rows:[["Nhiệt độ trung bình","khoảng 15 °C"],["Tốc độ quanh Mặt Trời","30 km mỗi giây"],["Độ nghiêng trục","23,4°"],["Ánh sáng từ Mặt Trời tới","8 phút 20 giây"],["Tuổi","khoảng 4,5 tỷ năm"]],
+  facts:["Trục nghiêng làm nên bốn mùa: nửa nào ngả về Mặt Trời thì nửa đó là mùa hè.","Đây là nơi duy nhất ta biết chắc có sự sống."]},
+ mars:{en:"Mars",g:.38,rows:[["Nhiệt độ trung bình","khoảng −60 °C"],["Một ngày","24 giờ 37 phút"],["Độ nghiêng trục","25°"],["Tên mặt trăng","Phobos và Deimos"]],
+  facts:["Sao Hỏa có núi Olympus Mons cao khoảng 22 km, gần gấp ba núi Everest.","Con người đã gửi nhiều xe tự hành lên đây để khám phá."]},
+ jupiter:{en:"Jupiter",g:2.5,rows:[["Nhiệt độ trên mây","khoảng −110 °C"],["Một ngày","gần 10 giờ, ngắn nhất các hành tinh"],["Cấu tạo","hành tinh khí"],["Mặt trăng lớn","Io, Europa, Ganymede, Callisto"]],
+  facts:["Sao Mộc nặng hơn tất cả hành tinh khác cộng lại.","Ganymede là mặt trăng lớn nhất Hệ Mặt Trời, còn to hơn cả Sao Thủy."]},
+ saturn:{en:"Saturn",g:1.06,rows:[["Nhiệt độ trên mây","khoảng −140 °C"],["Một ngày","10 giờ 33 phút"],["Cấu tạo","hành tinh khí"],["Mặt trăng lớn nhất","Titan"]],
+  facts:["Sao Thổ nhẹ đến mức có thể nổi trên nước, nếu có một bồn tắm đủ to.","Vành đai rất rộng nhưng chỗ dày cũng chỉ vài chục mét là nhiều."]},
+ uranus:{en:"Uranus",g:.89,rows:[["Nhiệt độ trên mây","khoảng −195 °C"],["Một ngày","17 giờ 14 phút"],["Độ nghiêng trục","98°"],["Người phát hiện","William Herschel, năm 1781"]],
+  facts:["Vì nằm nghiêng, mỗi cực của Sao Thiên Vương có khoảng 42 năm sáng rồi 42 năm tối.","Đây là hành tinh đầu tiên được tìm ra bằng kính thiên văn."]},
+ neptune:{en:"Neptune",g:1.14,rows:[["Nhiệt độ trên mây","khoảng −200 °C"],["Một ngày","khoảng 16 giờ"],["Mặt trăng lớn nhất","Triton"],["Tìm ra năm","1846"]],
+  facts:["Người ta tính toán ra vị trí Sao Hải Vương trước khi nhìn thấy nó.","Từ lúc được tìm ra, nó mới đi hết hơn một vòng quanh Mặt Trời."]},
+ moon:{en:"Moon",g:.17,rows:[["Nhiệt độ","từ −170 °C đến 120 °C"],["Tự quay một vòng","27 ngày, bằng một vòng quanh Trái Đất"],["Người đầu tiên đặt chân","Neil Armstrong, năm 1969"]],
+  facts:["Mặt Trăng luôn quay một mặt về phía Trái Đất.","Mỗi năm Mặt Trăng rời xa Trái Đất khoảng 3,8 cm."]}
+};
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
@@ -209,9 +234,11 @@ function select(x){
   document.querySelectorAll("#list button").forEach((btn,i)=>btn.setAttribute("aria-pressed",list[i]===x));
   $("info").hidden=!x;speechSynthesis?.cancel();
   if(x){
-    $("iname").textContent=x.b.name;$("ikind").textContent=x.b.kind;
-    $("idata").replaceChildren(...x.b.data.flatMap(([k,v])=>{const t=document.createElement("dt"),d=document.createElement("dd");t.textContent=k;d.textContent=v;return[t,d]}));
-    $("ifun").textContent="💡 "+x.b.fun;
+    const more=MORE[x.b.id];
+    $("iname").textContent=x.b.name;$("ikind").textContent=`Tên tiếng Anh: ${more.en} · ${x.b.kind}`;
+    $("idata").replaceChildren(...[...x.b.data,...more.rows,["Bé nặng 30 kg ở đây",`sẽ thấy như nặng ${Math.round(30*more.g)} kg`]].flatMap(([k,v])=>{const t=document.createElement("dt"),d=document.createElement("dd");t.textContent=k;d.textContent=v;return[t,d]}));
+    $("ifun").replaceChildren(...[x.b.fun,...more.facts].map(f=>{const p=document.createElement("p");p.textContent="💡 "+f;return p}));
+    $("info").scrollTop=0;
   }
 }
 list.forEach(x=>{
@@ -235,7 +262,7 @@ renderer.domElement.onpointerup=e=>{
 const toggle=(id,fn)=>$(id).onclick=()=>{const on=$(id).getAttribute("aria-pressed")!=="true";$(id).setAttribute("aria-pressed",on);fn(on)};
 toggle("orbits",on=>orbitLines.forEach(l=>l.visible=on));
 toggle("names",on=>showNames=on);
-toggle("scale",on=>{realScale=on;resize();flying=0});
+toggle("scale",on=>{realScale=on;resize();scaleAxis?.();flying=0});
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶ Chạy":"⏸ Dừng"};
 function setSpeed(){const v=+$("speed").value;days=v?Math.round(Math.pow(10,v/100*3)):0;$("rate").textContent=days?`1 giây = ${days} ngày`:"đứng yên"}
 $("speed").oninput=setSpeed;
@@ -247,7 +274,12 @@ if("speechSynthesis" in window){
   const pick=()=>{voice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null;$("speak").hidden=!voice};
   speechSynthesis.onvoiceschanged=pick;pick();
 }
-$("speak").onclick=()=>{const u=new SpeechSynthesisUtterance(`${focus.b.name}. ${focus.b.fun}`);u.voice=voice;u.lang=voice.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)};
+if("speechSynthesis" in window){
+  const pickEn=()=>{$("speaken").hidden=!speechSynthesis.getVoices().some(v=>/^en/i.test(v.lang))};
+  speechSynthesis.addEventListener("voiceschanged",pickEn);pickEn();
+}
+$("speaken").onclick=()=>{const u=new SpeechSynthesisUtterance(MORE[focus.b.id].en);u.voice=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));u.lang=u.voice.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)};
+$("speak").onclick=()=>{const u=new SpeechSynthesisUtterance([focus.b.name,focus.b.fun,...MORE[focus.b.id].facts].join(". "));u.voice=voice;u.lang=voice.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)};
 
 // ===== NGÀY ĐÊM VÀ MẶT TRĂNG =====
 const PI=Math.PI,TAU=PI*2,D=PI/180,DAY=864e5,VN=7*36e5;
@@ -272,6 +304,10 @@ function moonAt(t){
 }
 const PHASES=["Trăng non","Lưỡi liềm đầu tháng","Bán nguyệt đầu tháng","Trăng khuyết đầu tháng","Trăng tròn","Trăng khuyết cuối tháng","Bán nguyệt cuối tháng","Lưỡi liềm cuối tháng"];
 const phaseName=angle=>PHASES[Math.round(angle/TAU*8)%8];
+
+// Kinh độ hoàng đạo của Mặt Trời (gần đúng) và độ nghiêng trục Trái Đất
+const OBL=23.44*D;
+function sunLongitude(t){const n=t/DAY-10957.5,g=(357.529+.98560028*n)*D;return (280.459+.98564736*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D}
 
 // ===== Vẽ Mặt Trăng theo pha =====
 const SEAS=[[-.35,.38,.26],[.05,.45,.18],[.3,.25,.22],[.42,-.02,.17],[-.45,0,.3],[-.15,.1,.16],[.62,.3,.12],[-.2,-.38,.18]];
@@ -305,17 +341,18 @@ function drawMoon(canvas,angle,mark){
 // ===== Bầu trời nơi bé đứng (vĩ độ Việt Nam, khoảng 16° Bắc) =====
 const sky=$("sky"),kg=sky.getContext("2d"),LAT=16*D,TILT=24*D;
 // hourAngle = 0 khi thiên thể ở cao nhất. Trả về toạ độ đông, bắc, lên
-const body=ha=>({e:-Math.sin(ha),n:-Math.sin(LAT)*Math.cos(ha),u:Math.cos(LAT)*Math.cos(ha)});
+const body=(ha,dec)=>({e:-Math.cos(dec)*Math.sin(ha),n:Math.cos(LAT)*Math.sin(dec)-Math.sin(LAT)*Math.cos(dec)*Math.cos(ha),u:Math.sin(LAT)*Math.sin(dec)+Math.cos(LAT)*Math.cos(dec)*Math.cos(ha)});
+const declination=lon=>Math.asin(Math.sin(OBL)*Math.sin(lon));
 // Nhìn từ phía Nam, hơi cao: đông bên phải, bắc ở phía xa
 const proj=p=>({x:150+p.e*125,y:150-(p.u*Math.cos(TILT)+p.n*Math.sin(TILT))*125,front:p.n*Math.cos(TILT)-p.u*Math.sin(TILT)<0});
 function drawSky(m,h){
-  const g=kg,sunHA=(h-12)/24*TAU,sun=body(sunHA),moon=body(sunHA-m.angle);
+  const g=kg,sunHA=(h-12)/24*TAU,lon=sunLongitude(t),sunDec=declination(lon),sun=body(sunHA,sunDec),moon=body(sunHA-m.angle,declination(lon+m.angle));
   g.clearRect(0,0,300,300);
   const day=Math.max(0,Math.min(1,(sun.u+.15)/.35)),mix=(a,b)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*day))})`;
   g.fillStyle=mix([20,26,56],[112,184,240]);g.beginPath();g.arc(150,150,125,0,TAU);g.fill();
   g.fillStyle=mix([22,70,40],[62,168,74]);g.beginPath();g.ellipse(150,150,125,125*Math.sin(TILT),0,0,TAU);g.fill();
-  const path=shift=>{g.beginPath();for(let i=0;i<=96;i++){const p=proj(body(i/96*TAU+shift));i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)}g.stroke()};
-  g.strokeStyle="rgba(255,255,255,.45)";g.lineWidth=1.5;path(0);
+  const path=shift=>{g.beginPath();for(let i=0;i<=96;i++){const p=proj(body(i/96*TAU,shift));i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)}g.stroke()};
+  g.strokeStyle="rgba(255,255,255,.45)";g.lineWidth=1.5;path(sunDec);
   g.fillStyle="#fff";g.font="700 14px system-ui";g.textAlign="center";g.textBaseline="middle";
   for(const [s,x,y] of [["Đ",290,150],["T",10,150],["B",150,150-125*Math.sin(TILT)-10],["N",150,150+125*Math.sin(TILT)+12]])g.fillText(s,x,y);
   g.font="26px system-ui";g.fillText("🧍",150,142);
@@ -359,9 +396,43 @@ function markDay(){
 
 
 const earth=list.find(x=>x.b.id==="earth"),moonBody=list.find(x=>x.b.id==="moon");
-// Chấm Việt Nam trên Trái Đất (vĩ độ 16° Bắc)
-const pin=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),new THREE.MeshBasicMaterial({color:0xffe14a}));
-pin.position.set(Math.cos(LAT)*1.04,Math.sin(LAT)*1.04,0);pin.visible=false;earth.mesh.add(pin);
+// Ảnh bề mặt thật (từ bộ ảnh mẫu của three.js). Không tải được thì giữ hình vẽ.
+new THREE.TextureLoader().load("https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/textures/planets/earth_atmos_2048.jpg",map=>{
+  map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;earth.mesh.material.map=map;earth.mesh.material.needsUpdate=true;window.earthPhoto=true;brighten();
+});
+// Trục nghiêng 23,4°: hướng cố định trong không gian, nên mùa đổi theo vị trí trên quỹ đạo
+const tilt=new THREE.Group();tilt.rotation.x=-OBL;earth.holder.add(tilt);tilt.add(earth.mesh);
+const line=(pts,color,opacity=1)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity}));
+const axis=new THREE.Group();tilt.add(axis);
+axis.add(new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,3.4,10),new THREE.MeshBasicMaterial({color:0xff6b6b})));
+axis.add(line(Array.from({length:97},(_,i)=>new THREE.Vector3(Math.cos(i/96*TAU)*1.012,0,Math.sin(i/96*TAU)*1.012)),0xffffff,.45)); // xích đạo
+// Ghim Việt Nam: 16° Bắc, 107° Đông
+const VLAT=16*D,VLON=107*D,up=new THREE.Vector3(Math.cos(VLAT)*Math.cos(VLON),Math.sin(VLAT),-Math.cos(VLAT)*Math.sin(VLON));
+const pin=new THREE.Group(),red=new THREE.MeshBasicMaterial({color:0xff2d2d});
+const stick=new THREE.Mesh(new THREE.ConeGeometry(.028,.14,12),red);stick.rotation.x=Math.PI;stick.position.y=.07;
+const head=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),red);head.position.y=.16;
+pin.add(stick,head);pin.position.copy(up);pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),up);pin.visible=false;earth.mesh.add(pin);
+// Nhãn chữ bám theo ghim và hai đầu trục
+const tags=[["Việt Nam",head],["Cực Bắc",null,1.82],["Cực Nam",null,-1.82]].map(([text,obj,y])=>{
+  const el=document.createElement("div");el.className="label";el.textContent=text;el.hidden=true;document.body.append(el);
+  if(!obj){obj=new THREE.Object3D();obj.position.y=y;axis.add(obj)}
+  return {el,obj};
+});
+function placeTags(){
+  const p=new THREE.Vector3(),c=new THREE.Vector3();earth.mesh.getWorldPosition(c);
+  for(const tag of tags){
+    tag.obj.getWorldPosition(p);
+    // Điểm bị Trái Đất che khuất thì ẩn nhãn
+    const ray=p.clone().sub(camera.position),far=ray.length();ray.divideScalar(far);
+    const near=c.clone().sub(camera.position).dot(ray),miss=camera.position.clone().addScaledVector(ray,near).distanceTo(c);
+    const seen=night&&!(miss<radius(earth.b)*.99&&near<far);
+    p.project(camera);tag.el.hidden=!seen||p.z>1;
+    if(!tag.el.hidden){tag.el.style.left=(p.x+1)/2*innerWidth+"px";tag.el.style.top=(1-p.y)/2*innerHeight-6+"px"}
+  }
+}
+function brighten(){if(window.earthPhoto)earth.mesh.material.color.setScalar(night?2.8:1.35)}
+function scaleAxis(){axis.scale.setScalar(radius(earth.b))}
+scaleAxis();
 // Mũi tên ánh nắng
 const rays=new THREE.Group();
 for(const k of [-1,0,1]){
@@ -370,12 +441,15 @@ for(const k of [-1,0,1]){
 rays.visible=false;scene.add(rays);
 // Đặt Mặt Trăng và hướng Trái Đất đúng theo đồng hồ
 function place(){
+  earth.angle=sunLongitude(t)+Math.PI;
+  earth.holder.position.set(Math.cos(earth.angle)*earth.b.dist,0,-Math.sin(earth.angle)*earth.b.dist);
   const info=moonAt(t),sunAngle=earth.angle+Math.PI;
   moonBody.angle=sunAngle+info.angle;
   moonBody.holder.position.set(Math.cos(moonBody.angle)*moonBody.b.dist,0,-Math.sin(moonBody.angle)*moonBody.b.dist);
   moonBody.mesh.rotation.y=moonBody.angle+Math.PI;
   if(night){
-    earth.mesh.rotation.y=sunAngle+(hourNow()-12)/24*TAU;
+    // Quay sao cho 12 giờ trưa thì kinh tuyến Việt Nam hướng về Mặt Trời (tính trong hệ đã nghiêng)
+    earth.mesh.rotation.y=Math.atan2(Math.cos(OBL)*Math.sin(sunAngle),Math.cos(sunAngle))+(hourNow()-12)/24*TAU-VLON;
     rays.position.copy(earth.holder.position);rays.rotation.y=earth.angle;
   }
   return info;
@@ -412,7 +486,7 @@ function setNight(on){
   night=on;drawn="";
   $("night").hidden=!on;$("nightbtn").setAttribute("aria-pressed",on);$("speedbox").hidden=$("rate").hidden=on;
   pin.visible=rays.visible=on;
-  ambient.intensity=on?.025:.95;belt.visible=!on; // tối phần đêm cho dễ thấy
+  ambient.intensity=on?.05:.95;sunLight.intensity=on?4.6:2.2;brighten();belt.visible=!on; // tối phần đêm cho dễ thấy
   if(on){focus=earth;flying=0}else{focus=null;flying=0}
   viewShift();update();
 }
@@ -421,7 +495,7 @@ function nightCamera(){
   const u=new THREE.Vector3(Math.cos(earth.angle),0,-Math.sin(earth.angle));
   const ahead=new THREE.Vector3(0,1,0).cross(u);
   const far=innerWidth>700?13:24;
-  return ahead.multiplyScalar(-.45).add(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(far).add(controls.target);
+  return ahead.multiplyScalar(-.95).add(new THREE.Vector3(0,1,0)).normalize().multiplyScalar(far).add(controls.target);
 }
 PHASES.forEach((n,i)=>$("phase").append(new Option(n,i)));
 $("phase").onchange=()=>{ // nhảy tới lần sắp tới có pha đó
@@ -469,8 +543,8 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05),step=paused?0:(night?hoursPerSecond()/24:days)*dt; // số ngày trôi qua
   t+=step*DAY;
   for(const x of list){
-    if(x.b.year&&x.b.id!=="moon"){x.angle+=step/x.b.year*Math.PI*2;x.holder.position.set(Math.cos(x.angle)*x.b.dist,0,-Math.sin(x.angle)*x.b.dist)}
-    if(!paused&&x.b.id!=="moon")x.mesh.rotation.y+=dt*.4;
+    if(x.b.year&&x.b.id!=="moon"&&x.b.id!=="earth"){x.angle+=step/x.b.year*Math.PI*2;x.holder.position.set(Math.cos(x.angle)*x.b.dist,0,-Math.sin(x.angle)*x.b.dist)}
+    if(!paused&&x.b.id!=="moon"&&!(night&&x.b.id==="earth"))x.mesh.rotation.y+=dt*.4;
   }
   update();
   if(!paused)belt.rotation.y+=step/1600*Math.PI*2;
@@ -489,6 +563,7 @@ renderer.setAnimationLoop(()=>{
   controls.enabled=!night;
   if(flying>=1&&!night)controls.update();else camera.lookAt(controls.target);
   renderer.render(scene,camera);
+  placeTags();
   for(const x of list){
     x.mesh.getWorldPosition(pos);pos.y+=radius(x.b)*1.25;pos.project(camera);
     const show=showNames&&pos.z<1&&(x.b.id!=="moon"||focus?.b.id==="earth"||focus===x)&&(!night||x.b.id==="earth"||x.b.id==="moon"||x.b.id==="sun");
