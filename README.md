@@ -12,6 +12,8 @@ Trang web giúp trẻ em tập gõ bàn phím bằng 10 ngón, giao diện tiế
 - Mỗi bài học và bài kiểm tra có 4 level: Dễ, Vừa, Khó, Thử thách. Từ level 2, hầu hết nội dung được trộn mới mỗi lần mở.
 - Mỗi mục có một bài kiểm tra chấm trên thang 100: gõ đúng 80 điểm (từ khó nặng điểm hơn), tốc độ 20 điểm. Từ 50 điểm là đạt.
 - Nhớ tiến độ theo tên từng bé, gợi ý bài tiếp theo, và trang xem lại mọi lần kiểm tra.
+- Phần Tiếng Việt lớp 1: chữ cái, dấu thanh, chữ ghép, vần, từ và câu, kèm bảng gợi ý gõ dấu và hướng dẫn ngón. Sửa nội dung ở danh sách `L1_STAGES`.
+- Tiếng Việt lớp 1 có 4 level (từ, cụm từ, câu, đoạn) và kiểu "Gõ cả chữ" với Unikey bật: thưởng phút chơi game, gõ lại chữ sai, bảng xem lại.
 - Trò chơi bong bóng chữ trong 60 giây.
 
 ## Cách dùng
