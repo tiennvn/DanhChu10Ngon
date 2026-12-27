@@ -29,3 +29,5 @@ Sửa danh sách `STAGES` trong `index.html`. Thêm bài mới vào cuối danh 
 
 ## Hệ Mặt Trời 3D
 Trang con tại https://tiennvn.github.io/DanhChu10Ngon/he-mat-troi/ (mã nguồn: `he-mat-troi/index.html`, dùng three.js).
+
+Trong trang này có nút **Ngày đêm & Trăng**: Trái Đất quay theo giờ Việt Nam, hình Mặt Trăng theo ngày, lịch trăng cả tháng và ngày âm lịch.
