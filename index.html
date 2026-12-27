@@ -61,6 +61,18 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 .sketch .dot{fill:var(--ok);stroke:var(--card);stroke-width:2;display:none}.sketch .dot.on{display:block;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
 
+/* Hướng dẫn cho bé */
+#guide{margin-top:18px}
+.now{background:var(--card);border:3px solid var(--accent);border-radius:16px;padding:10px 16px;font-size:18px;min-height:80px;display:flex;flex-direction:column;justify-content:center}
+.now b{color:var(--accent);font:700 18px/1.3 var(--disp)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.cards>div{background:var(--card);border-radius:16px;padding:12px 16px}.cards h3{font-size:18px;margin-bottom:6px}
+.cards p{margin:0 0 8px}.cards ul{margin:0;padding-left:20px}.cards li{margin-bottom:5px}
+.kl{display:flex;flex-direction:column;gap:6px}.kl div{display:flex;gap:8px;align-items:center}
+.cap{display:inline-block;min-width:30px;padding:0 6px;border-radius:8px;border:2px solid #0002;color:#17324d;font:700 16px/26px var(--disp);text-align:center}
+.homes{display:flex;gap:4px;margin-bottom:8px}.homes .cap{flex:1;min-width:0;padding:0}.homes .cap:nth-child(5){margin-left:10px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}.rules b{font-family:var(--disp);color:var(--accent)}
+
 /* Kết quả */
 #result{background:var(--card);border-radius:18px;padding:24px;text-align:center}#result .stars{font-size:56px}#result p{font-size:18px}#result .row{justify-content:center}
 
@@ -108,6 +120,17 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
   <div class="pick" role="group" aria-label="Kiểu bàn tay"><span>Kiểu bàn tay:</span><button data-hand="color">🎨 Ngón màu</button><button data-hand="draw">✋ Bàn tay vẽ</button></div>
 </section>
 
+<section id="guide" aria-label="Hướng dẫn cho bé" hidden>
+  <div class="now"><b id="nowT"></b><span id="nowX"></span></div>
+  <div class="cards">
+    <div><h3>📖 Bài này học gì?</h3><div id="learn"></div></div>
+    <div><h3>🖐️ Đặt tay ở đâu?</h3><div class="homes" id="homes"></div>
+      <ul><li>Tám ngón đặt nhẹ lên tám phím này.</li><li>Hai ngón cái để trên Dấu cách.</li><li>Phím F và J có gờ nổi, sờ là biết, không cần nhìn.</li></ul></div>
+    <div><h3>⌨️ Gõ thế nào?</h3>
+      <ul><li>Gõ chữ trong ô <b>màu vàng</b>.</li><li>Gõ xong, đưa ngón tay về chỗ cũ.</li><li>Ô <b>màu đỏ</b> là gõ nhầm. Cứ gõ lại phím đúng, không cần xóa.</li><li>Gõ chậm mà đúng sẽ được 3 sao!</li></ul></div>
+  </div>
+</section>
+
 <section id="result" hidden>
   <h2 id="rtitle"></h2><div class="stars" id="rstars"></div><p id="rtext" aria-live="polite"></p>
   <div class="row"><button id="again">↻ Tập lại</button><button class="pri" id="nextBtn">Bài tiếp →</button><button class="back">Danh sách bài</button></div>
@@ -128,6 +151,7 @@ const $=id=>document.getElementById(id);
 
 // ===== BÀI HỌC: sửa hoặc thêm bài ở đây =====
 // Mỗi bài: ["Tên bài", "dòng 1|dòng 2|dòng 3"]. Thêm ,1 ở cuối nếu bài có dấu tiếng Việt.
+// Muốn có lời giải thích riêng: ["Tên bài","các dòng", 0 hoặc 1, "Lời giải thích"].
 // Sao được lưu theo thứ tự bài, nên hãy thêm bài mới vào cuối danh sách.
 const STAGES=[
 ["1. Hàng phím cơ sở",[
@@ -136,51 +160,54 @@ const STAGES=[
   ["S và L","sss lll slsl lsls|sdf lkj fsl jls"],
   ["A và ;","aaa ;;; a;a; ;a;a|asdf jkl; fdsa ;lkj"],
   ["G và H","fgf jhj ghgh hghg|gas had gag hall"],
-  ["Ôn hàng cơ sở","ask dad all fall|sad lad has a flag|a glass salad"]]],
+  ["Ôn hàng cơ sở","ask dad all fall|sad lad has a flag|a glass salad",0,"Ôn lại cả hàng phím giữa. Các ngón nằm sẵn trên phím, chỉ có ngón trỏ đưa sang G và H."]]],
 ["2. Hàng phím trên",[
   ["R và U","frf juj frju jurf|rug far jar fur"],
   ["E và I","ded kik deki kide|red kid said like"],
   ["W và O","sws lol swlo lows|owl low wolf slow"],
   ["Q và P","aqa ;p; aqp; paq|quiz up pop quad"],
   ["T và Y","ftf jyj ftjy tyty|toy try yet stay"],
-  ["Ôn hàng trên","we are happy today|try to type it right|your red kite is up high"]]],
+  ["Ôn hàng trên","we are happy today|try to type it right|your red kite is up high",0,"Gõ cả hàng giữa và hàng trên. Ngón nào đưa lên thì gõ xong lại về hàng giữa."]]],
 ["3. Hàng phím dưới",[
   ["V và M","fvf jmj vmvm mvmv|van mum move vim"],
   ["C và dấu phẩy","dcd k,k cat, cup,|car, cake, rice,"],
   ["X và dấu chấm","sxs l.l six. box.|fox. tax. mix."],
   ["Z và /","aza ;/; zoo zip|lazy quiz size a/z"],
   ["B và N","fbf jnj bnbn nbnb|ban nap bun bin"],
-  ["Ôn cả bàn phím","the quick brown fox|jumps over the lazy dog."]]],
+  ["Ôn cả bàn phím","the quick brown fox|jumps over the lazy dog.",0,"Câu tiếng Anh này có đủ 26 chữ cái. Gõ xong là bé đã dùng hết các phím chữ!"]]],
 ["4. Từ và câu",[
-  ["Từ tiếng Anh","cat dog fish bird duck|apple banana mango lemon|book pen ruler school bag"],
-  ["Tiếng Việt không dấu","con meo con cho con ga|ba me ong ba anh chi em|hoa sen trong dam xanh"],
-  ["Viết hoa với Shift","An Ba Chi Dung Ha|Ha Noi Hue Da Nang|Hom nay Lan di hoc."]]],
+  ["Từ tiếng Anh","cat dog fish bird duck|apple banana mango lemon|book pen ruler school bag",0,"Tên con vật, trái cây và đồ dùng học tập bằng tiếng Anh. Hết mỗi từ, nhấn Dấu cách bằng ngón cái."],
+  ["Tiếng Việt không dấu","con meo con cho con ga|ba me ong ba anh chi em|hoa sen trong dam xanh",0,"Gõ từ tiếng Việt nhưng chưa cần dấu. Đọc thầm cả từ rồi gõ từng chữ."],
+  ["Viết hoa với Shift","An Ba Chi Dung Ha|Ha Noi Hue Da Nang|Hom nay Lan di hoc.",0,"Muốn viết chữ hoa: một tay giữ phím Shift (⇧), tay kia gõ chữ, rồi thả Shift ra."]]],
 ["5. Tiếng Việt Telex",[
-  ["â ă ê ô ơ ư đ","cân ăn lê cô mơ thư đi|đâu trăng đêm ông bơ mưa",1],
-  ["Năm dấu thanh","cá gà cỏ ngã mẹ|lá bà hỏi vẽ bạn",1],
-  ["Từ có dấu","con mèo quả táo bông hoa|trường học cô giáo bạn bè",1],
-  ["Câu ngắn","Bé yêu bố mẹ.|Mặt trời mọc đằng đông.|Em thích đọc sách.",1]]]
+  ["â ă ê ô ơ ư đ","cân ăn lê cô mơ thư đi|đâu trăng đêm ông bơ mưa",1,"Bàn phím không có phím â, ă, đ… Bé gõ hai phím liền nhau để tạo ra:"],
+  ["Năm dấu thanh","cá gà cỏ ngã mẹ|lá bà hỏi vẽ bạn",1,"Gõ hết các chữ của từ trước, rồi gõ thêm một phím để đặt dấu:"],
+  ["Từ có dấu","con mèo quả táo bông hoa|trường học cô giáo bạn bè",1,"Gõ chữ trước, gõ phím dấu ở cuối từ:"],
+  ["Câu ngắn","Bé yêu bố mẹ.|Mặt trời mọc đằng đông.|Em thích đọc sách.",1,"Gõ cả câu. Chữ đầu câu viết hoa, cuối câu có dấu chấm. Nhớ các phím này:"]]]
 ];
-const LESSONS=STAGES.flatMap(([st,ls])=>ls.map(([name,t,vi])=>({st,name,lines:t.split("|"),vi:!!vi})));
+const LESSONS=STAGES.flatMap(([st,ls])=>ls.map(([name,t,vi,tip])=>({st,name,lines:t.split("|"),vi:!!vi,tip})));
 
 // ===== Đổi chữ có dấu thành phím Telex =====
 const TONE={"\u0301":"s","\u0300":"f","\u0309":"r","\u0303":"x","\u0323":"j"};
-function telex(word){
-  let out="",tone="",tail="";
+const TONENAME={s:"sắc",f:"huyền",r:"hỏi",x:"ngã",j:"nặng"};
+// Trả về từng phím phải gõ, kèm lời giải thích nếu phím đó tạo dấu
+function telexSteps(word){
+  const out=[],tail=[];let tone="";
   for(const ch of word){
-    if(ch==="đ"){out+="dd";continue}
-    if(ch==="Đ"){out+="Dd";continue}
+    if(ch==="đ"||ch==="Đ"){out.push([ch==="đ"?"d":"D"],["d","Gõ thêm một chữ D để d thành đ."]);continue}
     const d=ch.normalize("NFD"),b=d[0];
-    if(!/[a-z]/i.test(b)){tail+=ch;continue}
-    out+=b;
+    if(!/[a-z]/i.test(b)){tail.push([ch]);continue}
+    out.push([b]);
     for(const m of d.slice(1)){
-      if(TONE[m])tone=TONE[m];
-      else if(m==="\u0302")out+=b.toLowerCase();
-      else out+="w";
+      if(TONE[m]){tone=TONE[m];continue}
+      const low=b.toLowerCase(),made=(low+m).normalize("NFC"),hat=m==="\u0302";
+      out.push([hat?low:"w",hat?`Gõ thêm một chữ ${low.toUpperCase()} để ${low} thành ${made}.`:`Gõ W để ${low} thành ${made}.`]);
     }
   }
-  return out+tone+tail;
+  if(tone)out.push([tone,`Hết chữ rồi, gõ ${tone.toUpperCase()} để thêm dấu ${TONENAME[tone]}: ${word.replace(/[^\p{L}]/gu,"")}.`]);
+  return [...out,...tail];
 }
+const telex=word=>telexSteps(word).map(x=>x[0]).join("");
 
 // ===== Bàn phím và bàn tay =====
 const FN=["Út trái","Áp út trái","Giữa trái","Trỏ trái","Ngón cái","Ngón cái","Trỏ phải","Giữa phải","Áp út phải","Út phải"];
@@ -222,6 +249,35 @@ ROWS.forEach(([ks,ind],r)=>{
   $("handL").innerHTML=hand(false);$("handR").innerHTML=hand(true);
 }
 
+// ===== Hướng dẫn cho bé =====
+const HOME={0:"a",1:"s",2:"d",3:"f",6:"j",7:"k",8:"l",9:";"};
+const fingerName=f=>"Ngón "+(f===4||f===5?"cái":FN[f].toLowerCase());
+const keyName=k=>({",":"dấu phẩy",".":"dấu chấm",";":"dấu chấm phẩy","/":"dấu gạch chéo"})[k]||k.toUpperCase();
+const cap=k=>`<span class="cap" style="background:${FC(FINGER[k])}">${k.toUpperCase()}</span>`;
+$("homes").innerHTML=[..."asdfjkl;"].map(cap).join("");
+function howTo(c){
+  const k=c.toLowerCase(),f=FINGER[k];
+  if(k===" ")return "Nhấn Dấu cách bằng ngón cái. Các ngón khác vẫn để yên.";
+  const h=HOME[f],from=keyName(h),row=ROWS.findIndex(r=>r[0].includes(k)),name=fingerName(f);
+  const t=k===h?`${name} đang nằm sẵn trên phím ${from}. Nhấn nhẹ rồi thả ra.`
+    :`Đưa ${name.toLowerCase()} từ phím ${from} ${row===0?"lên":row===2?"xuống":k==="g"?"sang phải, tới":"sang trái, tới"} phím ${keyName(k)}, gõ xong quay về ${from}.`;
+  return c===k?t:`Giữ Shift bằng ngón út ${f<5?"phải":"trái"}. ${t}`;
+}
+const MARKS=[["a a","â"],["a w","ă"],["e e","ê"],["o o","ô"],["o w","ơ"],["u w","ư"],["d d","đ"]];
+const TONES=[["s","á, sắc"],["f","à, huyền"],["r","ả, hỏi"],["x","ã, ngã"],["j","ạ, nặng"]];
+function learn(L){
+  // Tên bài dạng "F và J" thì tự liệt kê phím và ngón
+  const ks=L.name.split(" và ").map(x=>({"dấu phẩy":",","dấu chấm":"."})[x]||x.toLowerCase());
+  if(ks.length===2&&ks.every(k=>k.length===1&&k in FINGER))
+    return `<p>Hai phím mới của bài này:</p><div class="kl">${ks.map(k=>`<div>${cap(k)}<span>${fingerName(FINGER[k])}</span></div>`).join("")}</div>`;
+  let h=`<p>${L.tip||"Nhìn chữ mẫu rồi gõ từng phím theo ngón đang được chỉ."}</p>`;
+  if(L.vi){
+    const r=L.name.startsWith("â")?MARKS:L.name==="Năm dấu thanh"?TONES:[...MARKS,...TONES];
+    h+=`<div class="rules">${r.map(([k,v])=>`<span><b>${k.toUpperCase()}</b> → ${v}</span>`).join("")}</div>`;
+  }
+  return h;
+}
+
 // ===== Lưu kết quả trên trình duyệt =====
 let store={kids:["Bé"],cur:"Bé",data:{},sound:true};
 try{const s=JSON.parse(localStorage.getItem("betapgo"));if(s&&s.kids)store=s}catch{}
@@ -240,10 +296,10 @@ function beep(freq,dur=.08,type="sine"){
 }
 
 // ===== Các màn hình =====
-let view="home",li=0,line=0,pos=0,keys="",hit=0,miss=0,t0=0,done=0,total=0;
+let view="home",li=0,line=0,pos=0,keys="",notes=[],hit=0,miss=0,t0=0,done=0,total=0;
 function show(v){
   view=v;
-  $("home").hidden=v!=="home";$("play").hidden=$("kbsec").hidden=v!=="play";
+  $("home").hidden=v!=="home";$("play").hidden=$("kbsec").hidden=$("guide").hidden=v!=="play";
   $("result").hidden=v!=="result";$("game").hidden=v!=="game";
   if(v!=="game")stopGame();
   document.activeElement?.blur();
@@ -278,11 +334,12 @@ const lineKeys=l=>LESSONS[li].vi?l.split(" ").map(telex).join(" "):l;
 function start(i){
   li=i;line=0;hit=miss=done=0;t0=0;
   total=LESSONS[i].lines.reduce((a,l)=>a+lineKeys(l).length,0);
-  $("ltitle").textContent=LESSONS[i].name;$("warn").textContent="";
+  $("ltitle").textContent=LESSONS[i].name;$("learn").innerHTML=learn(LESSONS[i]);$("warn").textContent="";
   handStyle();show("play");loadLine();
 }
 function loadLine(){
   const L=LESSONS[li],l=L.lines[line];keys=lineKeys(l);pos=0;
+  notes=L.vi?l.split(" ").flatMap((w,i)=>[...(i?[""]:[]),...telexSteps(w).map(x=>x[1]||"")]):[];
   $("viet").hidden=!L.vi;
   $("viet").replaceChildren(...l.split(" ").flatMap(w=>{const s=document.createElement("span");s.textContent=w;return[s," "]}));
   $("tiles").replaceChildren();
@@ -305,6 +362,8 @@ function paint(){
     keyEl[left?"ShiftR":"ShiftL"].classList.add("on");lightFinger(left?9:0);
     h+=`, giữ Shift bằng út ${left?"phải":"trái"}`;
   }
+  $("nowT").textContent=k===" "?"Bây giờ: Dấu cách":`Bây giờ: phím ${k.toUpperCase()}`;
+  $("nowX").textContent=[notes[pos],howTo(c)].filter(Boolean).join(" ");
   $("hint").textContent=h;$("pbar").style.width=(done+pos)/total*100+"%";
   const acc=hit+miss?Math.round(hit/(hit+miss)*100):100;
   $("stat").textContent=`Đúng ${acc}%  ·  Lỗi ${miss}`;
@@ -322,6 +381,7 @@ function type(k){
   }else{
     miss++;beep(150,.15,"square");paint();
     const t=$("tiles").querySelectorAll(".c")[pos];void t.offsetWidth;t.classList.add("miss");
+    $("nowT").textContent=keys[pos]===" "?"Chưa đúng, thử lại nhé: Dấu cách":`Chưa đúng, thử lại nhé: phím ${keys[pos].toUpperCase()}`;
   }
 }
 function finish(){

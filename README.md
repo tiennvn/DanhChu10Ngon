@@ -7,6 +7,7 @@ Trang web giúp trẻ em tập gõ bàn phím bằng 10 ngón, giao diện tiế
 ## Có gì trong trang
 - 25 bài học: hàng phím cơ sở, hàng trên, hàng dưới, từ và câu, tiếng Việt kiểu Telex.
 - Bàn phím tô màu theo ngón, hai kiểu bàn tay chỉ ngón cần gõ cho bé chọn: ngón màu hoặc bàn tay vẽ có chấm xanh.
+- Hướng dẫn ngắn dưới bàn phím: giải thích phím đang gõ và nội dung từng bài.
 - Chấm 1–3 sao theo độ chính xác.
 - Trò chơi bong bóng chữ trong 60 giây.
 
