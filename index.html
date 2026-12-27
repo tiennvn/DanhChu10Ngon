@@ -50,6 +50,17 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 .key.bump::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;background:#17324d;border-radius:3px}
 #hands{display:block;width:100%;max-width:520px;margin:10px auto 0}#hands .fg{stroke:#17324d55;stroke-width:2;opacity:.55}#hands .fg.on{opacity:1;stroke:var(--ink);stroke-width:5}
 
+/* Chọn kiểu bàn tay */
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:14px;font-weight:700;color:var(--soft)}
+.pick button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.kbgrid{display:grid;gap:12px;align-items:center}.kbwrap{min-width:0}.sketch{display:none}
+#kbsec.draw #hands{display:none}#kbsec.draw .sketch{display:block;width:100%;max-width:150px;margin:0 auto}
+#kbsec.draw{width:min(1010px,100vw - 48px);margin-left:50%;transform:translateX(-50%)}
+#kbsec.draw .kbgrid{grid-template-columns:minmax(100px,150px) minmax(0,1fr) minmax(100px,150px)}
+@media (max-width:860px){#kbsec.draw .kbgrid{grid-template-columns:1fr 1fr}#kbsec.draw .kbwrap{grid-column:1/-1;grid-row:1}}
+.sketch .dot{fill:var(--ok);stroke:var(--card);stroke-width:2;display:none}.sketch .dot.on{display:block;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+
 /* Kết quả */
 #result{background:var(--card);border-radius:18px;padding:24px;text-align:center}#result .stars{font-size:56px}#result p{font-size:18px}#result .row{justify-content:center}
 
@@ -88,8 +99,13 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 </section>
 
 <section id="kbsec" hidden>
-  <div class="kbwrap"><div class="kb" id="kb"></div></div>
+  <div class="kbgrid">
+    <svg class="sketch" id="handL" viewBox="0 0 146 165" role="img" aria-label="Bàn tay trái, chấm xanh ở ngón cần gõ"></svg>
+    <div class="kbwrap"><div class="kb" id="kb"></div></div>
+    <svg class="sketch" id="handR" viewBox="0 0 146 165" role="img" aria-label="Bàn tay phải, chấm xanh ở ngón cần gõ"></svg>
+  </div>
   <svg id="hands" viewBox="0 0 520 170" role="img" aria-label="Hai bàn tay, ngón cần gõ được tô đậm"></svg>
+  <div class="pick" role="group" aria-label="Kiểu bàn tay"><span>Kiểu bàn tay:</span><button data-hand="color">🎨 Ngón màu</button><button data-hand="draw">✋ Bàn tay vẽ</button></div>
 </section>
 
 <section id="result" hidden>
@@ -194,6 +210,18 @@ ROWS.forEach(([ks,ind],r)=>{
   $("hands").innerHTML=h;
 }
 
+// Kiểu "bàn tay vẽ": vẽ nét đậm trước, phủ màu nền lên sau để còn lại đường viền liền.
+{
+  // [ngón, gốc x, gốc y, đầu x, đầu y, độ rộng]
+  const T=[[0,32,96,13,54,15],[1,47,88,36,28,17],[2,65,84,65,16,17],[3,83,88,95,30,17],[4,88,130,131,86,18]];
+  const palm="M32 96L47 88L65 85L83 88L92 112L88 132L82 185L42 185L34 132Z";
+  const shape=(color,grow)=>`<g style="stroke:${color};fill:${color}" stroke-linecap="round" stroke-linejoin="round"><path d="${palm}" stroke-width="${14+grow}"/>${T.map(([,a,b,c,d,w])=>`<path d="M${a} ${b}L${c} ${d}" stroke-width="${w+grow}"/>`).join("")}</g>`;
+  // Nếp gấp ở hai đốt ngón
+  const crease=T.map(([,a,b,c,d,w])=>[.35,.68].map(t=>{const L=Math.hypot(c-a,d-b),nx=-(d-b)/L*w*.27,ny=(c-a)/L*w*.27,x=a+(c-a)*t,y=b+(d-b)*t;return `M${x-nx} ${y-ny}L${x+nx} ${y+ny}`}).join("")).join("");
+  const hand=right=>`<g ${right?'transform="translate(146 0) scale(-1 1)"':""}>${shape("var(--ink)",4)}${shape("var(--card)",0)}<path d="${crease}" style="stroke:var(--soft)" stroke-width="1.5" stroke-linecap="round"/>${T.map(([f,,,x,y])=>`<circle class="dot" id="dt${right?9-f:f}" cx="${x}" cy="${y}" r="12"/>`).join("")}</g>`;
+  $("handL").innerHTML=hand(false);$("handR").innerHTML=hand(true);
+}
+
 // ===== Lưu kết quả trên trình duyệt =====
 let store={kids:["Bé"],cur:"Bé",data:{},sound:true};
 try{const s=JSON.parse(localStorage.getItem("betapgo"));if(s&&s.kids)store=s}catch{}
@@ -220,6 +248,12 @@ function show(v){
   if(v!=="game")stopGame();
   document.activeElement?.blur();
 }
+// Mỗi bé nhớ kiểu bàn tay riêng
+function handStyle(){
+  const h=me().hand==="draw"?"draw":"color";
+  $("kbsec").classList.toggle("draw",h==="draw");
+  document.querySelectorAll("[data-hand]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hand===h));
+}
 const nextIdx=()=>{const i=LESSONS.findIndex((_,i)=>!me().stars[i]);return i<0?0:i};
 function home(){
   $("who").replaceChildren(...store.kids.map(k=>new Option(k,k,false,k===store.cur)));
@@ -245,7 +279,7 @@ function start(i){
   li=i;line=0;hit=miss=done=0;t0=0;
   total=LESSONS[i].lines.reduce((a,l)=>a+lineKeys(l).length,0);
   $("ltitle").textContent=LESSONS[i].name;$("warn").textContent="";
-  show("play");loadLine();
+  handStyle();show("play");loadLine();
 }
 function loadLine(){
   const L=LESSONS[li],l=L.lines[line];keys=lineKeys(l);pos=0;
@@ -256,18 +290,19 @@ function loadLine(){
   for(const c of keys){const s=document.createElement("span");s.className="c";s.textContent=c===" "?"␣":c;w.append(s);if(c===" ")newW()}
   paint();
 }
+const lightFinger=n=>["fg","dt"].forEach(p=>$(p+n)?.classList.add("on"));
 function paint(){
   $("tiles").querySelectorAll(".c").forEach((t,i)=>t.className="c"+(i<pos?" done":i===pos?" cur":""));
   const word=keys.slice(0,pos).split(" ").length-1;
   [...$("viet").children].forEach((s,i)=>s.className=i<word?"done":i===word?"cur":"");
-  document.querySelectorAll(".key.on,.fg.on").forEach(e=>e.classList.remove("on"));
+  document.querySelectorAll(".key.on,.fg.on,.dot.on").forEach(e=>e.classList.remove("on"));
   const c=keys[pos],k=c.toLowerCase(),f=FINGER[k],up=c!==k;
   keyEl[k]?.classList.add("on");
-  (k===" "?[4,5]:[f]).forEach(n=>$("fg"+n)?.classList.add("on"));
+  (k===" "?[4,5]:[f]).forEach(lightFinger);
   let h=k===" "?"Dùng ngón cái gõ Dấu cách":`${FN[f]} gõ phím ${c.toUpperCase()}`;
   if(up){
     const left=f<5;
-    keyEl[left?"ShiftR":"ShiftL"].classList.add("on");$("fg"+(left?9:0)).classList.add("on");
+    keyEl[left?"ShiftR":"ShiftL"].classList.add("on");lightFinger(left?9:0);
     h+=`, giữ Shift bằng út ${left?"phải":"trái"}`;
   }
   $("hint").textContent=h;$("pbar").style.width=(done+pos)/total*100+"%";
@@ -348,6 +383,7 @@ document.querySelectorAll(".back").forEach(b=>b.onclick=home);
 $("cont").onclick=()=>start(nextIdx());$("again").onclick=()=>start(li);$("nextBtn").onclick=()=>start(li+1);
 $("toGame").onclick=()=>{$("gstat").textContent="";$("gmsg").textContent="Gõ chữ trên bong bóng để làm nổ!";$("go").textContent="Bắt đầu (60 giây)";show("game")};
 $("go").onclick=startGame;$("pool").onchange=$("speed").onchange=stopGame;
+document.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{me().hand=b.dataset.hand;save();handStyle();b.blur()});
 $("who").onchange=e=>{store.cur=e.target.value;save();home()};
 $("addKid").onclick=()=>{
   const n=$("newName").value.trim();if(!n)return $("newName").focus();
