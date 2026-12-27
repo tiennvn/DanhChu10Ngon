@@ -26,3 +26,6 @@ Sao, tiến độ, điểm kiểm tra và kỷ lục chỉ được lưu trong t
 Đề kiểm tra nằm ở danh sách `TESTS` trong `index.html`, mỗi mục một bài.
 
 Sửa danh sách `STAGES` trong `index.html`. Thêm bài mới vào cuối danh sách, vì sao được lưu theo thứ tự bài.
+
+## Hệ Mặt Trời 3D
+Trang con tại https://tiennvn.github.io/DanhChu10Ngon/he-mat-troi/ (mã nguồn: `he-mat-troi/index.html`, dùng three.js).
