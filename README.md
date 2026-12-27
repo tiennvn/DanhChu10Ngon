@@ -9,7 +9,8 @@ Trang web giúp trẻ em tập gõ bàn phím bằng 10 ngón, giao diện tiế
 - Bàn phím tô màu theo ngón, hai kiểu bàn tay chỉ ngón cần gõ cho bé chọn: ngón màu hoặc bàn tay vẽ có chấm xanh.
 - Hướng dẫn ngắn dưới bàn phím: giải thích phím đang gõ và nội dung từng bài.
 - Chấm 1–3 sao theo độ chính xác.
-- Mỗi mục có một bài kiểm tra chấm trên thang 100: gõ đúng 80 điểm, tốc độ 20 điểm. Từ 50 điểm là đạt.
+- Mỗi bài học và bài kiểm tra có 4 level: Dễ, Vừa, Khó, Thử thách. Từ level 2, hầu hết nội dung được trộn mới mỗi lần mở.
+- Mỗi mục có một bài kiểm tra chấm trên thang 100: gõ đúng 80 điểm (từ khó nặng điểm hơn), tốc độ 20 điểm. Từ 50 điểm là đạt.
 - Nhớ tiến độ theo tên từng bé, gợi ý bài tiếp theo, và trang xem lại mọi lần kiểm tra.
 - Trò chơi bong bóng chữ trong 60 giây.
 

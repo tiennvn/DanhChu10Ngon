@@ -36,6 +36,12 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 .hero .prog{width:100%;margin:0}.hero .nextup{color:var(--ink);font-weight:700}
 #saveErr{background:var(--bad);color:#fff;border-radius:12px;padding:8px 14px;margin-bottom:12px;font-weight:700}
 
+.levels{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;color:var(--soft)}
+.levels button{padding:5px 12px;font-size:14px}.levels button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.hero .levels{width:100%}#play .levels{justify-content:center;margin-bottom:10px}
+.lesson .foot{display:flex;justify-content:space-between;align-items:center;gap:6px}.pips{display:flex;gap:3px}
+.pips i{width:9px;height:9px;border-radius:50%;border:2px solid var(--soft)}.pips i.ok{background:var(--ok);border-color:var(--ok)}
+
 /* Trang kết quả */
 #report h3{font-size:20px;margin:20px 0 8px}.tbl{overflow-x:auto;background:var(--card);border-radius:16px;padding:6px 14px}
 .tbl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -113,6 +119,7 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
   <div class="hero">
     <div><h2 id="hello">Chào bé!</h2><p id="summary"></p><p id="nextup" class="nextup"></p></div>
     <div class="row"><button class="pri" id="cont">▶ Học tiếp</button><button id="toReport">📊 Kết quả của bé</button><button id="toGame">🎈 Chơi bong bóng chữ</button></div>
+    <div class="levels" role="group" aria-label="Chọn level"></div>
     <div class="prog" role="img" id="allprogBox"><i id="allprog"></i></div>
   </div>
   <div id="map"></div>
@@ -122,6 +129,7 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 <section id="play" hidden>
   <div class="bar"><button class="back">← Danh sách bài</button><h2 id="ltitle"></h2><div class="stat" id="stat"></div></div>
   <div class="prog"><i id="pbar"></i></div>
+  <div class="levels" role="group" aria-label="Chọn level"></div>
   <div class="board"><div id="viet"></div><div id="tiles"></div></div>
   <div id="warn" aria-live="polite"></div>
   <div id="hint"></div>
@@ -150,7 +158,7 @@ header h1{font-size:30px}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:
 
 <section id="result" hidden>
   <h2 id="rtitle"></h2><div class="stars" id="rstars"></div><p id="rtext" aria-live="polite"></p>
-  <div class="row"><button id="again">↻ Tập lại</button><button class="pri" id="nextBtn">Bài tiếp →</button><button class="back">Danh sách bài</button></div>
+  <div class="row"><button id="again">↻ Tập lại</button><button id="upBtn"></button><button class="pri" id="nextBtn">Bài tiếp →</button><button class="back">Danh sách bài</button></div>
 </section>
 
 <section id="report" hidden>
@@ -290,6 +298,102 @@ ROWS.forEach(([ks,ind],r)=>{
   $("handL").innerHTML=hand(false);$("handR").innerHTML=hand(true);
 }
 
+// ===== LEVEL: level 1 là nội dung viết sẵn ở trên, level 2–4 được trộn mới mỗi lần mở bài =====
+const LEVELS=[["Dễ","Làm quen với bài."],["Vừa","Nhiều chữ hơn, có thêm từ mới."],["Khó","Dài hơn, từ ngắn và từ dài xen kẽ nhau."],["Thử thách","Dài nhất, toàn chữ khó."]];
+const EN="ask dad sad all fall gas has had half hall flag glad lash dash salad glass flash shall flask slash red fur jar rug far four year read rule ruler fire free deer ear ride idea like hide life field side skirt silk owl low slow flow wolf world show follow yellow flower window water wash quiz quit quiet queen quick pig pop park apple paper purple happy puppy toy yet they tiger letter party forty pretty story street study today yesterday van move seven river movie never five moon man milk music summer animal family mother cat car cow cake chair circle bicycle chicken clock color box fox six mix taxi next text extra exit zoo zero zebra lazy size prize puzzle bee book ball blue bird baby banana number rabbit robot butterfly nose nine noon garden green orange dragon elephant mountain school pencil".split(" ");
+const VN="ăn âm êm ông đi đo cô cân lê mơ thư mưa trăng đêm bông sân chân trâu hương thương đông trên năm răng khăn dưa sương tương vuông chuông yêu hươu nghiêng khuyên thiên cá gà cỏ ngã mẹ lá bà hỏi vẽ bạn nhà táo mèo thỏ gió trái tóc sách bánh khỉ sói hạt nhạc nghỉ thành ngoài khỏe quả giỏi thích sạch chạy nhảy nghịch trạng ngủ khoảng nhánh mảnh cạnh cảnh tránh chích khoác quạt tiếng trường vườn đường trời nước giấy chữ bốn sữa đẹp tập hộp bữa viết chuyện truyện thưởng giường hướng chuồn xuống muỗng thuyền kiến điểm bếp nồi gấu thường cưỡi người ruộng luyện hiền được".split(" ");
+// Câu cho bài "Câu ngắn", level 2–4
+const SENTENCES={
+  2:["Bà kể chuyện cho bé nghe.","Con mèo nằm ngủ trên ghế.","Hôm nay bé được đi chơi."],
+  3:["Buổi sáng, em cùng bạn đi bộ đến trường.","Mẹ mua cam, xoài, chuối và dưa hấu.","Chú chim nhỏ hót vang trên cành cây."],
+  4:["Mùa hè, cả nhà em đi biển, tắm nắng và xây lâu đài cát.","Ông trồng nhiều cây ăn quả ở khu vườn phía sau nhà.","Khi trời mưa to, em ngồi bên cửa sổ, đọc truyện cổ tích."]
+};
+const hasTone=w=>/[\u0301\u0300\u0309\u0303\u0323]/.test(w.normalize("NFD"));
+const hasMark=w=>/đ|[\u0302\u0306\u031b]/.test(w.normalize("NFD"));
+const plain=w=>w.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const capital=w=>w[0].toUpperCase()+w.slice(1);
+const rnd=a=>a[Math.random()*a.length|0];
+const LETTERS=[..."abcdefghijklmnopqrstuvwxyz"];
+
+// Tên bài dạng "F và J" cho biết hai phím mới của bài
+function pairOf(name){
+  const ks=name.split(" và ").map(x=>({"dấu phẩy":",","dấu chấm":"."})[x]||x.toLowerCase());
+  return ks.length===2&&ks.every(k=>k.length===1&&k in FINGER)?ks:null;
+}
+const learned=i=>[...new Set(LESSONS.slice(0,i+1).flatMap(L=>pairOf(L.name)||[]))];
+
+// Hai phím "liền nhau" là cùng phím hoặc nằm sát nhau trên bàn phím
+const SPOT={};ROWS.forEach(([ks],r)=>[...ks].forEach((k,i)=>SPOT[k]=[i+[0,.25,.75][r],r]));
+const near=(a,b)=>Math.abs(SPOT[a][0]-SPOT[b][0])<1.3&&Math.abs(SPOT[a][1]-SPOT[b][1])<2;
+// Nhóm phím trộn: hai phím gõ kế tiếp không nằm liền nhau trên bàn phím
+function mixed(pool,len,focus){
+  let out="";
+  for(let tries=0;tries<30;tries++){
+    out="";
+    while(out.length<len){
+      const p=out.at(-1);
+      // Mới học hai phím thì cho lặp lại, nếu không chỉ có một cách xếp
+      const ok=pool.length<4||!p?pool:pool.filter(k=>!near(k,p));
+      const fk=focus&&Math.random()<.5?ok.filter(k=>focus.includes(k)):[];
+      out+=rnd(fk.length?fk:ok);
+    }
+    if(new Set(out).size>1&&(!focus||focus.some(k=>out.includes(k))))break;
+  }
+  return out;
+}
+// Lấy từ ngẫu nhiên, dùng hết danh sách mới lặp lại
+function drawer(list){let bag=[],last;return()=>{if(!bag.length)bag=list.filter(w=>w!==last);return last=bag.splice(Math.random()*bag.length|0,1)[0]}}
+const PATTERN={2:["short","short","long","mix"],3:["short","long","mix"],4:["long","mix"]};
+// Số phím phải gõ so với level 1 của cùng bài
+const LONGER={2:1.2,3:1.5,4:1.8};
+const keyCount=L=>L.lines.reduce((a,l)=>a+(L.vi?l.split(" ").map(telex).join(" "):l).length,0);
+// src: {words, pool, focus, vi, caps}. Không có pool thì không dùng nhóm phím trộn.
+// Trả về các dòng và danh sách nhóm phím trộn.
+function compose(L,src,lv){
+  const goal=keyCount(L)*LONGER[lv];let total=0;
+  const size=w=>src.vi?telex(w).length-1:w.length;
+  const short=src.words.filter(w=>size(w)<=4),long=src.words.filter(w=>size(w)>4);
+  const next={short:short.length>2&&drawer(short),long:long.length>2&&drawer(long)};
+  const mix=new Set(),toks=[];
+  for(let i=0;total<goal;i++){
+    let type=PATTERN[lv][i%PATTERN[lv].length],w;
+    if(!src.pool){if(type==="mix")type="long";if(!next[type])type=type==="long"?"short":"long"}
+    else if(type!=="mix"&&!next[type])type="mix";
+    if(type!=="mix"){w=next[type]();if(src.caps&&(src.caps==="all"||i%3===0))w=capital(w)}
+    else{
+      let t=0;do w=mixed(src.pool,lv+2,src.focus);while(mix.has(w)&&t++<20);
+      if(src.caps&&lv>2){const j=Math.random()*w.length|0;w=w.slice(0,j)+w[j].toUpperCase()+w.slice(j+1)}
+      mix.add(w);
+    }
+    toks.push(w);total+=(src.vi?telex(w):w).length+1;
+  }
+  const lines=[];let row=[],n=0;
+  for(const w of toks){const k=(src.vi?telex(w):w).length+1;if(n+k>25&&row.length){lines.push(row.join(" "));row=[];n=0}row.push(w);n+=k}
+  if(row.length)lines.push(row.join(" "));
+  return {lines,mix};
+}
+const typable=(w,pool)=>[...w].every(c=>pool.includes(c));
+const keyLessons=STAGES.slice(0,3).reduce((a,x)=>a+x[1].length,0); // ba mục đầu dạy từng phím
+function lessonAt(i,lv){
+  const L=LESSONS[i];if(lv===1)return L;
+  if(L.name==="Câu ngắn")return {...L,lines:SENTENCES[lv]};
+  let src;
+  if(L.vi)src={vi:true,words:VN.filter(L.name.startsWith("â")?w=>hasMark(w)&&!hasTone(w):L.name==="Năm dấu thanh"?w=>hasTone(w)&&!hasMark(w):w=>hasTone(w)&&hasMark(w))};
+  else if(i<keyLessons){const pool=learned(i),focus=pairOf(L.name);src={pool,focus,words:EN.filter(w=>typable(w,pool)&&(!focus||focus.some(k=>w.includes(k))))}}
+  else src={pool:LETTERS,words:L.name==="Từ tiếng Anh"?EN:[...new Set(VN.map(plain))],caps:L.name.startsWith("Viết hoa")?"all":""};
+  return {...L,...compose(L,src,lv)};
+}
+function testAt(k,lv){
+  const T=TESTS[k];if(lv===1)return T;
+  const pool=learned(STAGES.slice(0,k+1).reduce((a,x)=>a+x[1].length,0)-1);
+  const src=T.vi?{vi:true,pool:LETTERS,words:VN}
+    :k<3?{pool,words:EN.filter(w=>typable(w,pool))}
+    :{pool:LETTERS,words:[...EN,...new Set(VN.map(plain))],caps:"some"};
+  return {...T,...compose(T,src,lv)};
+}
+// Độ khó của một từ khi chấm điểm: 1 dễ, 2 vừa, 3 khó
+const weight=(w,ks,mix)=>mix?.has(w)?3:Math.min(3,(ks.length<=3?1:ks.length<=5?2:3)+(w!==w.toLowerCase()?1:0));
+
 // ===== Hướng dẫn cho bé =====
 const HOME={0:"a",1:"s",2:"d",3:"f",6:"j",7:"k",8:"l",9:";"};
 const fingerName=f=>"Ngón "+(f===4||f===5?"cái":FN[f].toLowerCase());
@@ -307,11 +411,10 @@ function howTo(c){
 const MARKS=[["a a","â"],["a w","ă"],["e e","ê"],["o o","ô"],["o w","ơ"],["u w","ư"],["d d","đ"]];
 const TONES=[["s","á, sắc"],["f","à, huyền"],["r","ả, hỏi"],["x","ã, ngã"],["j","ạ, nặng"]];
 function learn(L){
-  // Tên bài dạng "F và J" thì tự liệt kê phím và ngón
-  const ks=L.name.split(" và ").map(x=>({"dấu phẩy":",","dấu chấm":"."})[x]||x.toLowerCase());
-  if(ks.length===2&&ks.every(k=>k.length===1&&k in FINGER))
-    return `<p>Hai phím mới của bài này:</p><div class="kl">${ks.map(k=>`<div>${cap(k)}<span>${fingerName(FINGER[k])}</span></div>`).join("")}</div>`;
-  let h=`<p>${L.tip||"Nhìn chữ mẫu rồi gõ từng phím theo ngón đang được chỉ."}</p>`;
+  const ks=pairOf(L.name),lv=`<p><b>Level ${level()}:</b> ${LEVELS[level()-1][1]}</p>`;
+  if(ks)
+    return lv+`<p>Hai phím mới của bài này:</p><div class="kl">${ks.map(k=>`<div>${cap(k)}<span>${fingerName(FINGER[k])}</span></div>`).join("")}</div>`;
+  let h=lv+`<p>${level()>1&&L.name==="Ôn cả bàn phím"?"Ôn tất cả các phím chữ và dấu câu đã học.":L.tip||"Nhìn chữ mẫu rồi gõ từng phím theo ngón đang được chỉ."}</p>`;
   if(L.vi){
     const r=L.name.startsWith("â")?MARKS:L.name==="Năm dấu thanh"?TONES:[...MARKS,...TONES];
     h+=`<div class="rules">${r.map(([k,v])=>`<span><b>${k.toUpperCase()}</b> → ${v}</span>`).join("")}</div>`;
@@ -327,18 +430,29 @@ const save=()=>{let ok=true;try{localStorage.setItem("betapgo",JSON.stringify(st
 //   stars:   {số thứ tự bài: số sao cao nhất}
 //   lessons: {số thứ tự bài: {n: số lần học, acc: % đúng cao nhất, last: lần học cuối}}
 //   tests:   [mọi lần kiểm tra: {k: mục, score, acc, cpm, miss, secs, at}]
-//   last:    bài mở gần nhất {lesson hoặc test, at}
+//   last:    bài mở gần nhất {lesson hoặc test, lv, at}
+//   level:   level đang chọn (1–4)
+//   lv:      {2,3,4: {stars, lessons}}. Level 1 nằm ngay ở stars và lessons bên trên,
+//            và lần kiểm tra không ghi lv là level 1, để dữ liệu cũ dùng tiếp được.
 function me(){
   if(!Object.hasOwn(store.data,store.cur))store.data[store.cur]={};
   const d=store.data[store.cur];
-  d.stars??={};d.best??=0;d.lessons??={};d.tests??=[];
+  d.stars??={};d.best??=0;d.lessons??={};d.tests??=[];d.lv??={};d.level??=1;
   return d;
 }
-const bestTest=k=>me().tests.reduce((m,x)=>x.k===k?Math.max(m,x.score):m,-1);
-const stepDone=x=>x.test===undefined?!!me().stars[x.lesson]:bestTest(x.test)>=PASS;
-const stepName=x=>x.test===undefined?LESSONS[x.lesson].name:TESTS[x.test].name;
-const nextStep=()=>STEPS.find(x=>!stepDone(x));
-const runStep=x=>x.test===undefined?start(x.lesson):startTest(x.test);
+const level=()=>me().level;
+const rec=(lv=level())=>lv===1?me():(me().lv[lv]??={stars:{},lessons:{}});
+const bestTest=(k,lv=level())=>me().tests.reduce((m,x)=>x.k===k&&(x.lv||1)===lv?Math.max(m,x.score):m,-1);
+const stepDone=(x,lv=level())=>x.test===undefined?!!rec(lv).stars[x.lesson]:bestTest(x.test,lv)>=PASS;
+const stepName=x=>`${x.test===undefined?LESSONS[x.lesson].name:TESTS[x.test].name} · Level ${x.lv||1}`;
+// Bài chưa xong đầu tiên của level đang chọn. Xong hết thì lên level sau, rồi mới quay lại level thấp còn dở
+function nextStep(){
+  for(let j=0;j<LEVELS.length;j++){
+    const lv=(level()-1+j)%LEVELS.length+1,x=STEPS.find(x=>!stepDone(x,lv));
+    if(x)return {...x,lv};
+  }
+}
+const runStep=x=>{if(x.lv)me().level=x.lv;x.test===undefined?start(x.lesson):startTest(x.test)};
 const when=t=>new Date(t).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"});
 
 let ac;
@@ -353,7 +467,7 @@ function beep(freq,dur=.08,type="sine"){
 }
 
 // ===== Các màn hình =====
-let view="home",cur=LESSONS[0],test=-1,reveal=false,li=0,line=0,pos=0,keys="",notes=[],hit=0,miss=0,t0=0,done=0,total=0;
+let view="home",cur=LESSONS[0],test=-1,reveal=false,li=0,line=0,pos=0,keys="",notes=[],words=[],base=0,hit=0,miss=0,t0=0,done=0,total=0;
 function show(v){
   view=v;
   $("home").hidden=v!=="home";$("play").hidden=$("kbsec").hidden=v!=="play";$("guide").hidden=v!=="play"||test>=0;
@@ -367,15 +481,28 @@ function handStyle(){
   $("kbsec").classList.toggle("draw",h==="draw"&&test<0);$("kbsec").classList.toggle("test",test>=0);
   document.querySelectorAll("[data-hand]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hand===h));
 }
+function levelBar(){
+  document.querySelectorAll(".levels").forEach(el=>{
+    const t=document.createElement("span");t.textContent=view==="play"&&test>=0?"Độ khó:":"Level:";
+    el.replaceChildren(t,...LEVELS.map(([name],i)=>{
+      const b=document.createElement("button");b.textContent=`${i+1} · ${name}`;b.setAttribute("aria-pressed",level()===i+1);
+      b.onclick=()=>{me().level=i+1;save();view!=="play"?home():test>=0?startTest(test):start(li)};
+      return b;
+    }));
+  });
+}
 function home(){
   $("who").replaceChildren(...store.kids.map(k=>new Option(k,k,false,k===store.cur)));
-  const d=me(),s=d.stars,stars=Object.values(s).reduce((a,b)=>a+b,0),nx=nextStep();
-  const nl=LESSONS.filter((_,i)=>s[i]).length,nt=TESTS.filter((_,k)=>bestTest(k)>=PASS).length,done=STEPS.filter(stepDone).length;
+  const d=me(),lv=level(),s=rec().stars,stars=Object.values(s).reduce((a,b)=>a+b,0),nx=nextStep();
+  const nl=LESSONS.filter((_,i)=>s[i]).length,nt=TESTS.filter((_,k)=>bestTest(k)>=PASS).length,done=STEPS.filter(x=>stepDone(x)).length;
   $("hello").textContent=`Chào ${store.cur}!`;
-  $("summary").textContent=done||d.tests.length?`Đã học xong ${nl}/${LESSONS.length} bài · Đạt ${nt}/${TESTS.length} bài kiểm tra · ${stars}/${LESSONS.length*3} ⭐`:"Đặt hai ngón trỏ lên phím F và J (có gờ nổi) rồi bắt đầu nhé.";
-  $("nextup").textContent=(d.last?`Lần trước: ${stepName(d.last)} (${when(d.last.at)}). `:"")+(nx?`Tiếp theo: ${stepName(nx)}.`:"Bé đã hoàn thành tất cả. Giỏi quá!");
-  $("cont").textContent=nx?(done?"▶ Học tiếp":"▶ Bắt đầu học"):"↻ Ôn lại từ đầu";
+  $("summary").textContent=done||d.tests.length?`Level ${lv}: đã học xong ${nl}/${LESSONS.length} bài · Đạt ${nt}/${TESTS.length} bài kiểm tra · ${stars}/${LESSONS.length*3} ⭐`:"Đặt hai ngón trỏ lên phím F và J (có gờ nổi) rồi bắt đầu nhé.";
+  $("nextup").textContent=(d.last?`Lần trước: ${stepName(d.last)} (${when(d.last.at)}). `:"")+(nx?`Tiếp theo: ${stepName(nx)}.`:`Bé đã hoàn thành cả ${LEVELS.length} level. Giỏi quá!`);
+  $("cont").textContent=nx?(nx.lv!==lv?`▶ Sang Level ${nx.lv}`:done?"▶ Học tiếp":"▶ Bắt đầu học"):"↻ Ôn lại từ đầu";
   $("allprog").style.width=done/STEPS.length*100+"%";$("allprogBox").setAttribute("aria-label",`Đã xong ${done} trên ${STEPS.length} phần`);
+  const here=nx?.lv===lv?nx:null;
+  // Bốn chấm nhỏ: level nào đã qua thì chấm đó tô xanh
+  const pips=x=>{const ok=LEVELS.map((_,j)=>stepDone(x,j+1));return `<span class="pips" role="img" aria-label="Đã qua ${ok.filter(Boolean).length} trên ${ok.length} level">${ok.map(o=>`<i class="${o?"ok":""}"></i>`).join("")}</span>`};
   $("map").replaceChildren();let i=0;
   STAGES.forEach(([st,ls],k)=>{
     const sec=document.createElement("div"),from=i;sec.className="stage";
@@ -383,12 +510,12 @@ function home(){
     const card=(cls,html,fn)=>{const b=document.createElement("button");b.className="lesson "+cls;b.innerHTML=html;b.onclick=fn;sec.lastChild.append(b)};
     for(const [name] of ls){
       const n=i++;
-      card(nx?.lesson===n?"next":"",`<b>${name}</b><span class="stars" aria-label="${s[n]||0} trên 3 sao">${"★".repeat(s[n]||0)}${"☆".repeat(3-(s[n]||0))}</span>`,()=>start(n));
+      card(here?.lesson===n?"next":"",`<b>${name}</b><span class="foot"><span class="stars" aria-label="${s[n]||0} trên 3 sao">${"★".repeat(s[n]||0)}${"☆".repeat(3-(s[n]||0))}</span>${pips({lesson:n})}</span>`,()=>start(n));
     }
-    if(TESTS[k]){const b=bestTest(k);card("exam"+(nx?.test===k?" next":""),`<b>📝 Bài kiểm tra</b><small>${b<0?"Chưa làm · 100 điểm":`Cao nhất: ${b}/100`}</small>`,()=>startTest(k))}
+    if(TESTS[k]){const b=bestTest(k);card("exam"+(here?.test===k?" next":""),`<b>📝 Bài kiểm tra</b><span class="foot"><small>${b<0?"Chưa làm":`Cao nhất: ${b}/100`}</small>${pips({test:k})}</span>`,()=>startTest(k))}
     $("map").append(sec);
   });
-  show("home");
+  show("home");levelBar();
 }
 
 // ===== Trang kết quả của bé =====
@@ -403,25 +530,26 @@ function table(el,head,rows,empty){
 function report(){
   const d=me(),nx=nextStep();
   $("rpTitle").textContent=`📊 Kết quả của ${store.cur}`;
-  $("rpSum").textContent=(nx?`Đang học đến: ${stepName(nx)}. `:"Bé đã hoàn thành tất cả các bài. ")+`Đã kiểm tra ${d.tests.length} lần. Kỷ lục bong bóng: ${d.best}.`;
-  table($("rpTests"),["Ngày giờ","Bài","Điểm","Xếp loại","Đúng","Tốc độ","Lỗi"],
-    [...d.tests].reverse().map(x=>[when(x.at),`Mục ${x.k+1}`,x.score,grade(x.score),x.acc+"%",x.cpm+" phím/phút",x.miss]),"Bé chưa làm bài kiểm tra nào.");
-  table($("rpLessons"),["Bài","Sao","Đúng cao nhất","Số lần học","Lần cuối"],
-    LESSONS.flatMap((L,i)=>{const r=d.lessons[i],n=d.stars[i]||0;return r||n?[[L.name,"★".repeat(n)+"☆".repeat(3-n),r?r.acc+"%":"–",r?r.n:"–",r?when(r.last):"–"]]:[]}),"Bé chưa học xong bài nào.");
+  $("rpSum").textContent=(nx?`Đang học đến: ${stepName(nx)}. `:`Bé đã hoàn thành cả ${LEVELS.length} level. `)+`Đã kiểm tra ${d.tests.length} lần. Kỷ lục bong bóng: ${d.best}.`;
+  table($("rpTests"),["Ngày giờ","Bài","Level","Điểm","Xếp loại","Từ không lỗi","Đúng","Tốc độ","Lỗi"],
+    [...d.tests].reverse().map(x=>[when(x.at),`Mục ${x.k+1}`,x.lv||1,x.score,grade(x.score),x.words?`${x.clean}/${x.words}`:"–",x.acc+"%",x.cpm+" phím/phút",x.miss]),"Bé chưa làm bài kiểm tra nào.");
+  table($("rpLessons"),["Bài","Level","Sao","Đúng cao nhất","Số lần học","Lần cuối"],
+    LESSONS.flatMap((L,i)=>LEVELS.flatMap((_,j)=>{const r=rec(j+1).lessons[i],n=rec(j+1).stars[i]||0;return r||n?[[L.name,j+1,"★".repeat(n)+"☆".repeat(3-n),r?r.acc+"%":"–",r?r.n:"–",r?when(r.last):"–"]]:[]})),"Bé chưa học xong bài nào.");
   show("report");
 }
 
 // ===== Tập gõ =====
 const lineKeys=l=>cur.vi?l.split(" ").map(telex).join(" "):l;
-function start(i){li=i;test=-1;begin(LESSONS[i],{lesson:i})}
-function startTest(k){test=k;begin(TESTS[k],{test:k})}
+function start(i){li=i;test=-1;begin(lessonAt(i,level()),{lesson:i})}
+function startTest(k){test=k;begin(testAt(k,level()),{test:k})}
 function begin(L,step){
   cur=L;line=0;hit=miss=done=0;t0=0;
-  me().last={...step,at:Date.now()};save();
+  me().last={...step,lv:level(),at:Date.now()};save();
+  words=L.lines.flatMap(l=>l.split(" ")).map(w=>{const ks=lineKeys(w);return {len:ks.length,miss:0,w:weight(w,ks,L.mix)}});base=0;
   total=L.lines.reduce((a,l)=>a+lineKeys(l).length,0);
   $("ltitle").textContent=(test>=0?"📝 ":"")+L.name;$("warn").textContent="";
   if(test<0)$("learn").innerHTML=learn(L);
-  handStyle();show("play");loadLine();
+  handStyle();show("play");levelBar();loadLine();
 }
 function loadLine(){
   const L=cur,l=L.lines[line];keys=lineKeys(l);pos=0;reveal=false;
@@ -470,42 +598,47 @@ function type(k){
   if(k===keys[pos]){
     hit++;pos++;reveal=false;beep(520+pos%8*30);
     if(pos===keys.length){
-      done+=keys.length;
+      done+=keys.length;base+=keys.split(" ").length;
       if(++line===cur.lines.length)return finish();
       beep(880,.2);return loadLine();
     }
     paint();
   }else{
-    miss++;reveal=true;beep(150,.15,"square");paint();
+    miss++;reveal=true;words[base+keys.slice(0,pos).split(" ").length-1].miss++;beep(150,.15,"square");paint();
     const t=$("tiles").querySelectorAll(".c")[pos];void t.offsetWidth;t.classList.add("miss");
     $("nowT").textContent=keys[pos]===" "?"Chưa đúng, thử lại nhé: Dấu cách":`Chưa đúng, thử lại nhé: phím ${keys[pos].toUpperCase()}`;
   }
 }
 function finish(){
-  const ratio=hit/(hit+miss),acc=Math.round(ratio*100),secs=Math.max(1,(Date.now()-t0)/1000),cpm=Math.round(hit/secs*60);
-  if(test>=0)finishTest(ratio,acc,secs,cpm);else finishLesson(acc,cpm);
+  const acc=Math.round(hit/(hit+miss)*100),secs=Math.max(1,(Date.now()-t0)/1000),cpm=Math.round(hit/secs*60);
+  if(test>=0)finishTest(acc,secs,cpm);else finishLesson(acc,cpm);
   const nx=afterStep();
   $("nextBtn").hidden=!nx;$("nextBtn").textContent=nx?.test===undefined?"Bài tiếp →":"📝 Làm bài kiểm tra →";
+  const up=level()+1;
+  $("upBtn").hidden=!stepDone(test>=0?{test}:{lesson:li})||up>LEVELS.length;$("upBtn").textContent=`⬆ Thử Level ${up}`;
   show("result");
   [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*130));
 }
 const afterStep=()=>STEPS[STEPS.findIndex(x=>test>=0?x.test===test:x.lesson===li)+1];
 function finishLesson(acc,cpm){
-  const n=acc>=97?3:acc>=90?2:acc>=75?1:0,d=me(),r=d.lessons[li];
+  const n=acc>=97?3:acc>=90?2:acc>=75?1:0,d=rec(),r=d.lessons[li];
   d.stars[li]=Math.max(n,d.stars[li]||0);
   d.lessons[li]={n:(r?.n||0)+1,acc:Math.max(acc,r?.acc||0),last:Date.now()};save();
   $("rtitle").textContent=["Cố thêm chút nữa nhé!","Làm được rồi!","Giỏi lắm!","Tuyệt vời!"][n];
   $("rstars").textContent="★".repeat(n)+"☆".repeat(3-n);
   $("rtext").textContent=`Đúng ${acc}% · ${cpm} phím/phút. ${n<3?"Gõ chậm và đúng ngón để được 3 sao (đúng từ 97%).":"Con gõ rất chính xác!"}`;
 }
-// Thang 100: gõ đúng tối đa 80 điểm, tốc độ tối đa 20 điểm
-function finishTest(ratio,acc,secs,cpm){
-  const d=me(),old=bestTest(test),pa=Math.round(ratio*80),ps=Math.round(Math.min(1,cpm/cur.speed)*20),score=pa+ps;
-  d.tests.push({k:test,score,acc,cpm,miss,secs:Math.round(secs),at:Date.now()});save();
-  $("rtitle").textContent=`${cur.name}: ${grade(score)}`;
+// Thang 100: gõ đúng tối đa 80 điểm, tốc độ tối đa 20 điểm.
+// Điểm gõ đúng tính trên từng từ: từ khó (dài, có chữ hoa, nhóm phím trộn) nặng gấp 2–3 lần từ dễ.
+function finishTest(acc,secs,cpm){
+  const d=me(),old=bestTest(test),sum=words.reduce((a,x)=>a+x.w,0),ratio=words.reduce((a,x)=>a+x.w*x.len/(x.len+x.miss),0)/sum;
+  const pa=Math.round(ratio*80),ps=Math.round(Math.min(1,cpm/cur.speed)*20),score=pa+ps;
+  const hard=words.filter(x=>x.w===3),ok=a=>a.filter(x=>!x.miss).length;
+  d.tests.push({k:test,lv:level(),score,acc,cpm,miss,secs:Math.round(secs),at:Date.now(),words:words.length,clean:ok(words),hard:hard.length,hardClean:ok(hard)});save();
+  $("rtitle").textContent=`${cur.name} · Level ${level()}: ${grade(score)}`;
   $("rstars").textContent=`${score}/100`;
-  $("rtext").textContent=`Gõ đúng ${acc}%: ${pa}/80 điểm. Tốc độ ${cpm} phím/phút: ${ps}/20 điểm. `+
-    (old<0?"":score>old?`Tiến bộ rồi, lần cao nhất trước là ${old} điểm! `:`Điểm cao nhất của bé: ${old}. `)+
+  $("rtext").textContent=`Không lỗi ${ok(words)}/${words.length} từ${hard.length?`, trong đó từ khó ${ok(hard)}/${hard.length}`:""}: ${pa}/80 điểm. Tốc độ ${cpm} phím/phút: ${ps}/20 điểm. `+
+    (old<0?"":score>old?`Tiến bộ rồi, lần cao nhất trước là ${old} điểm! `:`Điểm cao nhất của bé ở level này: ${old}. `)+
     (score<PASS?`Từ ${PASS} điểm là đạt, bé tập thêm rồi làm lại nhé.`:"");
 }
 
@@ -556,6 +689,7 @@ addEventListener("keydown",e=>{
 document.querySelectorAll(".back").forEach(b=>b.onclick=home);
 $("cont").onclick=()=>runStep(nextStep()||STEPS[0]);
 $("again").onclick=()=>test>=0?startTest(test):start(li);
+$("upBtn").onclick=()=>{me().level=level()+1;test>=0?startTest(test):start(li)};
 $("nextBtn").onclick=()=>runStep(afterStep());
 $("toReport").onclick=report;
 $("toGame").onclick=()=>{$("gstat").textContent="";$("gmsg").textContent="Gõ chữ trên bong bóng để làm nổ!";$("go").textContent="Bắt đầu (60 giây)";show("game")};
